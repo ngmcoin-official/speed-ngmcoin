@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Speed NGMCOIN</title>
-<script src="https://telegram.org"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root { --bg: #121212; --card: #1e1e1e; --gold: #f3ba2f; --text: #fff; --muted: #aaa; --danger: #ff4d4d; }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; user-select: none; }
@@ -74,11 +74,18 @@ body { background: var(--bg); color: var(--text); padding: 15px; padding-bottom:
 <div class="item" style="flex-direction: column; align-items: stretch; gap: 10px;">
 <p style="font-size: 13px; color: var(--muted);" data-i18n="withdrawInfo">الحد الأدنى للسحب: 50 NGMCOIN (ما يعادل 5,000 PPH). شبكة BEP-20.</p>
 <input type="text" id="walletAddr" placeholder="0x... (BEP-20 Address)" style="padding: 10px; border-radius: 8px; border: 1px solid #444; background: #121212; color: #fff;">
-<button class="btn" onclick="requestWithdraw()" data-i18n="withdrawBtn">طلب سحب الأرباح</button>
+<button class="btn" id="withdrawBtnEl" onclick="requestWithdraw()" data-i18n="withdrawBtn">طلب سحب الأرباح</button>
 </div>
 </div>
 <script>
-const tg = window.Telegram.WebApp; tg.expand();
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbzC6goEEOdGcDk2JG5MJ7RS05LgafTjZcM6tAZ69_Kz512Rl1oKosQYi1BLVIwFyf87Ag/exec";
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) { tg.ready(); tg.expand(); }
+let tgUser = "لاعب تليجرام";
+if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+  const u = tg.initDataUnsafe.user;
+  tgUser = u.username ? "@" + u.username : (u.first_name || "لاعب");
+}
 const MAX_POOL = 2000000;
 let pool = parseFloat(localStorage.getItem('ngm_pool'));
 if (isNaN(pool)) pool = MAX_POOL;
@@ -86,7 +93,6 @@ let bal = parseFloat(localStorage.getItem('ngm_bal')) || 0;
 let pph = parseInt(localStorage.getItem('ngm_pph')) || 0;
 let lang = 'ar';
 let eq = JSON.parse(localStorage.getItem('ngm_eq')) || { 1:{lvl:0,cost:10}, 2:{lvl:0,cost:45}, 3:{lvl:0,cost:200} };
-
 function manualMine() {
 if (pool <= 0) return;
 let r = pool < 0.5 ? pool : 0.5;
@@ -109,11 +115,27 @@ if (localStorage.getItem('ngm_t1')) return;
 window.open('https://t.me/ngmcoin_official', '_blank');
 if (pool >= 15) { bal += 15; pool -= 15; localStorage.setItem('ngm_t1', '1'); save(); }
 }
-function requestWithdraw() {
-let a = document.getElementById('walletAddr').value;
+async function requestWithdraw() {
+let a = document.getElementById('walletAddr').value.trim();
 if (bal < 50 || pph < 5000) return alert(lang === 'ar' ? 'الحد الأدنى 50 عملة و 5,000 PPH!' : 'Min 50 NGM & 5,000 PPH!');
 if (!a.startsWith('0x') || a.length < 40) return alert(lang === 'ar' ? 'عنوان BEP-20 غير صحيح' : 'Invalid BEP-20 address');
-alert(lang === 'ar' ? 'تم إرسال طلب السحب!' : 'Withdrawal submitted!');
+let btn = document.getElementById('withdrawBtnEl');
+btn.disabled = true;
+btn.innerText = lang === 'ar' ? 'جاري الإرسال...' : 'Sending...';
+try {
+  await fetch(SHEET_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: tgUser, balance: bal.toFixed(2), wallet: a })
+  });
+  alert(lang === 'ar' ? '✅ تم إرسال طلب السحب وتسجيل بياناتك بنجاح!' : '✅ Withdrawal request submitted successfully!');
+} catch (e) {
+  alert(lang === 'ar' ? 'حدث خطأ في الاتصال، حاول مرة أخرى.' : 'Connection error, try again.');
+} finally {
+  btn.disabled = false;
+  btn.innerText = dict[lang].withdrawBtn;
+}
 }
 function buyTokenAlert() { alert(lang === 'ar' ? 'انتهى التعدين المجاني! اشترِ NGMCOIN للاستمرار.' : 'Free mining ended! Buy NGMCOIN to continue.'); }
 function save() {

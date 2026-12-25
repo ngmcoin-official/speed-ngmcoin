@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Speed NGMCOIN</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+<style>
+:root { --bg: #121212; --card: #1e1e1e; --gold: #f3ba2f; --text: #fff; --muted: #aaa; --danger: #ff4d4d; --success: #0ecb81; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; user-select: none; }
+body { background: var(--bg); color: var(--text); padding: 15px; padding-bottom: 80px; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 6px; }
+.header-btns { display: flex; gap: 6px; align-items: center; }
+.top-btn { background: var(--card); color: var(--gold); border: 1px solid var(--gold); padding: 5px 10px; border-radius: 20px; font-weight: bold; font-size: 12px; cursor: pointer; }
+.top-btn.connected { border-color: var(--success); color: var(--success); }
+.pool-box { background: var(--card); border: 1px solid #333; border-radius: 12px; padding: 10px; margin-bottom: 12px; text-align: center; }
+.pool-title { font-size: 12px; color: var(--muted); }
+.pool-count { font-size: 18px; font-weight: bold; color: var(--gold); margin: 4px 0; }
+.bar { width: 100%; height: 8px; background: #333; border-radius: 4px; overflow: hidden; }
+.fill { height: 100%; background: var(--gold); width: 100%; transition: width 0.3s; }
+.warn { background: rgba(255,77,77,0.15); border: 1px solid var(--danger); color: #ff8080; font-size: 11px; padding: 8px; border-radius: 8px; margin-bottom: 15px; text-align: center; line-height: 1.4; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.stat { background: var(--card); padding: 12px; border-radius: 12px; text-align: center; }
+.lbl { font-size: 12px; color: var(--muted); }
+.val { font-size: 20px; font-weight: bold; color: var(--gold); margin-top: 4px; }
+.limit-box { background: var(--card); border: 1px solid #333; border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.mine-area { text-align: center; margin: 16px 0; }
+.mine-btn { width: 170px; height: 170px; border-radius: 50%; border: 4px solid var(--gold); background: radial-gradient(circle, #2c2511 0%, #121212 100%); color: var(--gold); font-size: 18px; font-weight: bold; box-shadow: 0 0 25px rgba(243,186,47,0.3); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto; cursor: pointer; }
+.mine-btn:active { transform: scale(0.94); }
+.mine-btn.disabled { border-color: #555; color: #777; box-shadow: none; }
+.buy-btn { display: none; background: var(--gold); color: #000; border: none; padding: 12px 24px; border-radius: 25px; font-weight: bold; font-size: 15px; margin: 15px auto; cursor: pointer; }
+.tabs { display: flex; gap: 8px; margin-bottom: 15px; }
+.tab { flex: 1; background: var(--card); border: none; color: var(--muted); padding: 10px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+.tab.active { background: var(--gold); color: #000; }
+.sec { display: none; }
+.sec.active { display: block; }
+.item { background: var(--card); padding: 12px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; }
+.item h4 { font-size: 15px; margin-bottom: 4px; }
+.item p { font-size: 12px; color: var(--muted); }
+.btn { background: var(--gold); color: #000; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.btn:disabled { background: #444; color: #aaa; cursor: not-allowed; }
+.btn.success { background: var(--success); color: #000; }
+.modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 15px; }
+.modal-box { background: var(--card); border: 1px solid var(--gold); border-radius: 14px; padding: 18px; max-width: 400px; width: 100%; line-height: 1.6; }
+.modal-box h3 { color: var(--gold); margin-bottom: 10px; font-size: 17px; }
+.modal-box ul { padding-inline-start: 18px; font-size: 13px; color: #ddd; margin-bottom: 14px; }
+.modal-box li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h3 style="color: var(--gold); font-size: 16px;">⚡ Speed NGMCOIN</h3>
+  <div class="header-btns">
+    <button class="top-btn" onclick="toggleGuide()" id="guideBtn" data-i18n="guideBtn">❓ شرح</button>
+    <button class="top-btn" onclick="connectWeb3Wallet()" id="headerWalletBtn" data-i18n="connectShort">🔗 ربط</button>
+    <button class="top-btn" onclick="toggleLang()" id="langBtn">English</button>
+  </div>
+</div>
+
+<div class="pool-box">
+  <div class="pool-title" data-i18n="poolTitle">المتبقي من التوزيع المجاني (2,000,000 NGM)</div>
+  <div class="pool-count" id="poolDisplay">2,000,000.00 NGM</div>
+  <div class="bar"><div class="fill" id="poolBar"></div></div>
+</div>
+
+<div class="warn" data-i18n="warningText">⚠️ تنبيه: التعدين المجاني متاح حتى نفاذ الـ 2 مليون عملة فقط. بعد انتهاء الكمية يتوقف التعدين نهائياً ويستمر اللعب والتطوير عبر شراء العملة!</div>
+
+<div class="grid">
+  <div class="stat"><div class="lbl" data-i18n="balanceLabel">رصيدك الحالي</div><div class="val" id="balanceDisplay">0.00</div></div>
+  <div class="stat"><div class="lbl" data-i18n="pphLabel">الربح في الساعة (PPH)</div><div class="val" id="pphDisplay">0</div></div>
+</div>
+
+<div class="limit-box">
+  <span style="color: var(--muted);" data-i18n="dailyLimitLbl">الضغطات المتبقية اليوم:</span>
+  <span style="color: var(--gold); font-weight: bold;" dir="ltr" id="limitDisplay">20 / 20</span>
+</div>
+
+<div class="mine-area">
+  <button class="mine-btn" id="mineBtn" onclick="manualMine()"><span style="font-size: 38px;">⛏️</span><span data-i18n="tapText">اضغط للتعدين</span></button>
+  <button class="buy-btn" id="buyPhaseBtn" onclick="buyTokenAlert()" data-i18n="buyBtn">🛒 شراء عملة NGMCOIN للاستمرار</button>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('shop', this)" data-i18n="tabShop">المعدات والتطوير</button>
+  <button class="tab" onclick="switchTab('tasks', this)" data-i18n="tabTasks">المهام</button>
+  <button class="tab" onclick="switchTab('wallet', this)" data-i18n="tabWallet">المحفظة</button>
+</div>
+
+<div id="shop" class="sec active">
+  <div class="item">
+    <div>
+      <h4><span data-i18n="eq1Name">فأس حفر يدوي</span> (Lv <span id="lvl1">0</span>)</h4>
+      <p>+100 PPH | <span data-i18n="limit30">ليمت 30/يوم</span> | <strong style="color:var(--gold);"><span id="cost1">5</span> NGM</strong></p>
+    </div>
+    <button class="btn" id="btnEq1" onclick="buyEq(1, 100, this)">⛏️ <span data-i18n="upgradeBtn">تطوير</span> (<span id="btnCost1">5</span> NGM)</button>
+  </div>
+  <div class="item">
+    <div>
+      <h4><span data-i18n="eq2Name">حفّار آلي صغير</span> (Lv <span id="lvl2">0</span>)</h4>
+      <p>+500 PPH | <span data-i18n="limit50">ليمت 50/يوم</span> | <strong style="color:var(--gold);"><span id="cost2">25</span> NGM</strong></p>
+    </div>
+    <button class="btn" id="btnEq2" onclick="buyEq(2, 500, this)">⛏️ <span data-i18n="upgradeBtn">تطوير</span> (<span id="btnCost2">25</span> NGM)</button>
+  </div>
+  <div class="item">
+    <div>
+      <h4><span data-i18n="eq3Name">منجم متكامل</span> (Lv <span id="lvl3">0</span>)</h4>
+      <p>+2500 PPH | <span data-i18n="costText">التكلفة:</span> <strong style="color:var(--gold);"><span id="cost3">100</span> NGM</strong></p>
+    </div>
+    <button class="btn" id="btnEq3" onclick="buyEq(3, 2500, this)">⛏️ <span data-i18n="upgradeBtn">تطوير</span> (<span id="btnCost3">100</span> NGM)</button>
+  </div>
+</div>
+
+<div id="tasks" class="sec">
+  <div class="item">
+    <div><h4 data-i18n="task1Title">متابعة القناة الرسمية</h4><p>@ngmcoin_official (+15 NGM)</p></div>
+    <button class="btn" id="taskBtn1" onclick="completeTask()" data-i18n="claimBtn">تنفيذ</button>
+  </div>
+</div>
+
+<div id="wallet" class="sec">
+  <div class="item" style="flex-direction: column; align-items: stretch; gap: 10px;">
+    <button class="btn" id="tabWalletConnectBtn" onclick="connectWeb3Wallet()" data-i18n="connectFull">🔗 ربط محفظة Web3 (BEP-20)</button>
+    <p id="connectedAddrText" style="font-size: 12px; color: var(--success); display: none; text-align: center;"></p>
+    <hr style="border-color: #333;">
+    <p style="font-size: 13px; color: var(--muted);" data-i18n="withdrawInfo">الحد الأدنى للسحب: 50 NGMCOIN (ما يعادل 5,000 PPH). شبكة BEP-20.</p>
+    <input type="text" id="walletAddr" placeholder="0x... (BEP-20 Address)" style="padding: 10px; border-radius: 8px; border: 1px solid #444; background: #121212; color: #fff;">
+    <button class="btn" id="withdrawBtnEl" onclick="requestWithdraw()" data-i18n="withdrawBtn">طلب سحب الأرباح</button>
+  </div>
+</div>
+
+<div id="guideModal" class="modal" onclick="if(event.target===this)toggleGuide()">
+  <div class="modal-box">
+    <h3 data-i18n="guideTitle">📖 شرح لعبة Speed NGMCOIN</h3>
+    <ul id="guideListAr">
+      <li><strong>التعدين المجاني:</strong> اضغط على زر المنجم لجمع العملات يومياً حسب الحد المسموح.</li>
+      <li><strong>تطوير المعدات بـ NGMCOIN:</strong> اربط محفظتك (BEP-20) واشترِ المعدات لزيادة ربحك في الساعة (PPH) ورفع حد الضغط اليومي.</li>
+      <li><strong>معادلة السحب:</strong> كل <strong>100 PPH = 1 NGMCOIN</strong>، والحد الأدنى للسحب هو <strong>50 عملة (5,000 PPH)</strong>.</li>
+      <li><strong>المهام:</strong> نفّذ المهام الاجتماعية للحصول على مكافآت فورية.</li>
+    </ul>
+    <ul id="guideListEn" style="display:none;">
+      <li><strong>Free Mining:</strong> Tap the mine button daily within your allowed click limit.</li>
+      <li><strong>Upgrade with NGMCOIN:</strong> Connect your BEP-20 wallet and buy equipment to boost Profit Per Hour (PPH) and daily limits.</li>
+      <li><strong>Withdrawal Rule:</strong> Every <strong>100 PPH = 1 NGMCOIN</strong>. Min withdrawal is <strong>50 NGM (5,000 PPH)</strong>.</li>
+      <li><strong>Tasks:</strong> Complete social tasks to earn instant bonus tokens.</li>
+    </ul>
+    <button class="btn" style="width:100%;" onclick="toggleGuide()" data-i18n="gotItBtn">فهمت، ابدأ اللعب 🚀</button>
+  </div>
+</div>
+
+<script>
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbzC6goEEOdGcDk2JG5MJ7RS05LgafTjZcM6tAZ69_Kz512Rl1oKosQYi1BLVIwFyf87Ag/exec";
+const NGM_CONTRACT = "0x11E0696dDDD63076C399c3DD8C4975149E58CF2a";
+const OWNER_WALLET = "0x1E91465e7EfB56337c6caC823e81C10Bf3c6d9ef";
+const TOKEN_ABI = [
+  "function transfer(address to, uint256 amount) returns (bool)",
+  "function decimals() view returns (uint8)"
+];
+
+let web3Signer = null;
+let connectedAddress = "";
+
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) { tg.ready(); tg.expand(); }
+let tgUser = "لاعب تليجرام";
+if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+  const u = tg.initDataUnsafe.user;
+  tgUser = u.username ? "@" + u.username : (u.first_name || "لاعب");
+}
+
+const MAX_POOL = 2000000;
+let pool = parseFloat(localStorage.getItem('ngm_pool'));
+if (isNaN(pool)) pool = MAX_POOL;
+let bal = parseFloat(localStorage.getItem('ngm_bal')) || 0;
+let pph = parseInt(localStorage.getItem('ngm_pph')) || 0;
+let lang = 'ar';
+let eq = JSON.parse(localStorage.getItem('ngm_eq')) || { 1:{lvl:0,cost:5}, 2:{lvl:0,cost:25}, 3:{lvl:0,cost:100} };
+
+function toggleGuide() {
+  const m = document.getElementById('guideModal');
+  m.style.display = (m.style.display === 'flex') ? 'none' : 'flex';
+}
+
+async function connectWeb3Wallet() {
+  if (typeof window.ethereum === 'undefined') {
+    const msg = lang === 'ar'
+      ? 'لربط المحفظة والدفع بعملة NGMCOIN، سيتم فتح اللعبة داخل متصفح محفظة Trust Wallet.'
+      : 'Opening game inside Trust Wallet browser to connect and pay with NGMCOIN.';
+    alert(msg);
+    window.location.href = "https://link.trustwallet.com/open_url?coin_id=20000714&url=" + encodeURIComponent(window.location.href);
+    return false;
+  }
+
+  try {
+    const provider = new ethers.providers.Web3Provider(window.ethereum);
+    await provider.send("eth_requestAccounts", []);
+    const { chainId } = await provider.getNetwork();
+    if (chainId !== 56) {
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: "0x38" }]
+      });
+    }
+    web3Signer = provider.getSigner();
+    connectedAddress = await web3Signer.getAddress();
+    const shortAddr = connectedAddress.slice(0, 6) + "..." + connectedAddress.slice(-4);
+
+    const hBtn = document.getElementById('headerWalletBtn');
+    hBtn.innerText = "✅ " + shortAddr;
+    hBtn.classList.add('connected');
+
+    const tBtn = document.getElementById('tabWalletConnectBtn');
+    tBtn.innerText = "✅ " + shortAddr;
+    tBtn.classList.add('success');
+
+    const addrTxt = document.getElementById('connectedAddrText');
+    addrTxt.style.display = 'block';
+    addrTxt.innerText = (lang === 'ar' ? 'المحفظة المتصلة: ' : 'Connected: ') + connectedAddress;
+
+    document.getElementById('walletAddr').value = connectedAddress;
+    return true;
+  } catch (err) {
+    console.error(err);
+    alert(lang === 'ar' ? 'تم إلغاء ربط المحفظة.' : 'Wallet connection cancelled.');
+    return false;
+  }
+}
+
+function getTodayStr() { return new Date().toISOString().slice(0, 10); }
+function getMaxDailyClicks() {
+  if (eq[2] && eq[2].lvl > 0) return 50;
+  if (eq[1] && eq[1].lvl > 0) return 30;
+  return 20;
+}
+let clickDate = localStorage.getItem('ngm_cdate') || getTodayStr();
+let dailyClicks = parseInt(localStorage.getItem('ngm_dclicks')) || 0;
+if (clickDate !== getTodayStr()) {
+  clickDate = getTodayStr();
+  dailyClicks = 0;
+  localStorage.setItem('ngm_cdate', clickDate);
+  localStorage.setItem('ngm_dclicks', 0);
+}
+
+function manualMine() {
+  if (pool <= 0) return;
+  if (clickDate !== getTodayStr()) { clickDate = getTodayStr(); dailyClicks = 0; }
+  let maxC = getMaxDailyClicks();
+  if (dailyClicks >= maxC) {
+    alert(lang === 'ar' ? 'انتهى الحد اليومي للضغط (' + maxC + ' ضغطة)! عد غداً أو طوّر معداتك لزيادة الليمت.' : 'Daily click limit reached (' + maxC + ')! Come back tomorrow or upgrade tools.');
+    return;
+  }
+  let r = pool < 0.01 ? pool : 0.01;
+  bal += r;
+  pool -= r;
+  dailyClicks++;
+  save();
+}
+
+setInterval(() => {
+  if (pph > 0 && pool > 0) {
+    let s = (pph / 10000) / 3600;
+    if (pool < s) s = pool;
+    bal += s;
+    pool -= s;
+    save();
+  }
+}, 1000);
+
+async function buyEq(id, add, btnEl) {
+  let item = eq[id];
+  if (!web3Signer) {
+    const ok = await connectWeb3Wallet();
+    if (!ok) return;
+  }
+
+  btnEl.disabled = true;
+  btnEl.innerText = lang === 'ar' ? '⏳ جاري التحويل...' : '⏳ Sending NGM...';
+
+  try {
+    const contract = new ethers.Contract(NGM_CONTRACT, TOKEN_ABI, web3Signer);
+    const decimals = await contract.decimals();
+    const amount = ethers.utils.parseUnits(item.cost.toString(), decimals);
+
+    const tx = await contract.transfer(OWNER_WALLET, amount);
+    btnEl.innerText = lang === 'ar' ? '🔄 تأكيد الشبكة...' : '🔄 Confirming...';
+    await tx.wait();
+
+    item.lvl++;
+    item.cost = Math.round(item.cost * 1.6);
+    pph += add;
+    save();
+
+    btnEl.classList.add('success');
+    btnEl.innerText = lang === 'ar' ? '✅ تم التطوير!' : '✅ Upgraded!';
+    setTimeout(() => {
+      btnEl.classList.remove('success');
+      btnEl.disabled = false;
+      save();
+    }, 2000);
+
+  } catch (err) {
+    console.error(err);
+    btnEl.disabled = false;
+    save();
+    alert(lang === 'ar' ? 'فشل الدفع! تأكد من وجود رصيد NGMCOIN كافٍ ورسوم BNB في محفظتك.' : 'Payment failed! Ensure enough NGMCOIN & BNB gas.');
+  }
+}
+
+function completeTask() {
+  if (localStorage.getItem('ngm_t1')) return;
+  window.open('https://t.me/ngmcoin_official', '_blank');
+  if (pool >= 15) {
+    bal += 15;
+    pool -= 15;
+    localStorage.setItem('ngm_t1', '1');
+    save();
+  }
+}
+
+async function requestWithdraw() {
+  let a = document.getElementById('walletAddr').value.trim();
+  if (bal < 50 || pph < 5000) return alert(lang === 'ar' ? 'الحد الأدنى 50 عملة و 5,000 PPH!' : 'Min 50 NGM & 5,000 PPH!');
+  if (!a.startsWith('0x') || a.length < 40) return alert(lang === 'ar' ? 'عنوان BEP-20 غير صحيح' : 'Invalid BEP-20 address');
+  let btn = document.getElementById('withdrawBtnEl');
+  btn.disabled = true;
+  btn.innerText = lang === 'ar' ? 'جاري الإرسال...' : 'Sending...';
+  try {
+    await fetch(SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: tgUser, balance: bal.toFixed(2), wallet: a })
+    });
+    alert(lang === 'ar' ? '✅ تم إرسال طلب السحب وتسجيل بياناتك بنجاح!' : '✅ Withdrawal request submitted successfully!');
+  } catch (e) {
+    alert(lang === 'ar' ? 'حدث خطأ في الاتصال، حاول مرة أخرى.' : 'Connection error, try again.');
+  } finally {
+    btn.disabled = false;
+    btn.innerText = dict[lang].withdrawBtn;
+  }
+}
+
+function buyTokenAlert() {
+  alert(lang === 'ar' ? 'انتهى التعدين المجاني! اشترِ NGMCOIN للاستمرار.' : 'Free mining ended! Buy NGMCOIN to continue.');
+}
+
+function save() {
+  localStorage.setItem('ngm_pool', pool);
+  localStorage.setItem('ngm_bal', bal);
+  localStorage.setItem('ngm_pph', pph);
+  localStorage.setItem('ngm_eq', JSON.stringify(eq));
+  localStorage.setItem('ngm_cdate', clickDate);
+  localStorage.setItem('ngm_dclicks', dailyClicks);
+
+  document.getElementById('poolDisplay').innerText = pool.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' NGM';
+  document.getElementById('poolBar').style.width = (pool / MAX_POOL * 100) + '%';
+  document.getElementById('balanceDisplay').innerText = bal.toFixed(2);
+  document.getElementById('pphDisplay').innerText = pph.toLocaleString();
+
+  let maxC = getMaxDailyClicks();
+  let rem = Math.max(0, maxC - dailyClicks);
+  document.getElementById('limitDisplay').innerText = rem + ' / ' + maxC;
+
+  for (let k=1; k<=3; k++) {
+    document.getElementById('lvl'+k).innerText = eq[k].lvl;
+    document.getElementById('cost'+k).innerText = eq[k].cost;
+    const b = document.getElementById('btnEq'+k);
+    if (!b.disabled) {
+      b.innerHTML = `⛏️ ${dict[lang].upgradeBtn} (${eq[k].cost} NGM)`;
+    }
+  }
+  if (localStorage.getItem('ngm_t1')) {
+    let b = document.getElementById('taskBtn1');
+    b.disabled = true;
+    b.innerText = lang === 'ar' ? 'مكتمل' : 'Done';
+  }
+  if (pool <= 0 || rem <= 0) {
+    let m = document.getElementById('mineBtn');
+    m.classList.add('disabled');
+    if (pool <= 0) {
+      m.disabled = true;
+      document.getElementById('buyPhaseBtn').style.display = 'block';
+    }
+  } else {
+    document.getElementById('mineBtn').classList.remove('disabled');
+  }
+}
+
+function switchTab(id, el) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+
+const dict = {
+  ar: { guideBtn:'❓ شرح', connectShort:'🔗 ربط', connectFull:'🔗 ربط محفظة Web3 (BEP-20)', guideTitle:'📖 شرح لعبة Speed NGMCOIN', gotItBtn:'فهمت، ابدأ اللعب 🚀', poolTitle:'المتبقي من التوزيع المجاني (2,000,000 NGM)', warningText:'⚠️ تنبيه: التعدين المجاني متاح حتى نفاذ الـ 2 مليون عملة فقط. بعد انتهاء الكمية يتوقف التعدين نهائياً ويستمر اللعب والتطوير عبر شراء العملة!', balanceLabel:'رصيدك الحالي', pphLabel:'الربح في الساعة (PPH)', dailyLimitLbl:'الضغطات المتبقية اليوم:', tapText:'اضغط للتعدين', buyBtn:'🛒 شراء عملة NGMCOIN للاستمرار', tabShop:'المعدات والتطوير', tabTasks:'المهام', tabWallet:'المحفظة', eq1Name:'فأس حفر يدوي', eq2Name:'حفّار آلي صغير', eq3Name:'منجم متكامل', limit30:'ليمت 30/يوم', limit50:'ليمت 50/يوم', costText:'التكلفة:', upgradeBtn:'تطوير', task1Title:'متابعة القناة الرسمية', claimBtn:'تنفيذ', withdrawInfo:'الحد الأدنى للسحب: 50 NGMCOIN (ما يعادل 5,000 PPH). شبكة BEP-20.', withdrawBtn:'طلب سحب الأرباح' },
+  en: { guideBtn:'❓ Guide', connectShort:'🔗 Wallet', connectFull:'🔗 Connect Web3 Wallet (BEP-20)', guideTitle:'📖 How to Play Speed NGMCOIN', gotItBtn:'Got it, Start Mining 🚀', poolTitle:'Remaining Free Mining Pool (2,000,000 NGM)', warningText:'⚠️ Notice: Free mining is available ONLY until the 2M pool runs out. Once depleted, free mining stops permanently and upgrading requires buying NGMCOIN!', balanceLabel:'Your Balance', pphLabel:'Profit Per Hour (PPH)', dailyLimitLbl:'Daily Clicks Left:', tapText:'Tap to Mine', buyBtn:'🛒 Buy NGMCOIN to Continue', tabShop:'Equipment & Upgrades', tabTasks:'Tasks', tabWallet:'Wallet', eq1Name:'Manual Pickaxe', eq2Name:'Mini Drill Rig', eq3Name:'Full Gold Mine', limit30:'30/day limit', limit50:'50/day limit', costText:'Cost:', upgradeBtn:'Upgrade', task1Title:'Join Official Channel', claimBtn:'Go', withdrawInfo:'Min withdrawal: 50 NGMCOIN (5,000 PPH). BEP-20 Network.', withdrawBtn:'Request Withdrawal' }
+};
+
+function toggleLang() {
+  lang = lang === 'ar' ? 'en' : 'ar';
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('langBtn').innerText = lang === 'ar' ? 'English' : 'عربي';
+  document.getElementById('guideListAr').style.display = lang === 'ar' ? 'block' : 'none';
+  document.getElementById('guideListEn').style.display = lang === 'en' ? 'block' : 'none';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    let k = el.getAttribute('data-i18n');
+    if (dict[lang][k] && !el.classList.contains('connected') && !el.classList.contains('success')) {
+      el.innerText = dict[lang][k];
+    }
+  });
+  save();
+}
+save();
+</script>
+</body>
+</html>

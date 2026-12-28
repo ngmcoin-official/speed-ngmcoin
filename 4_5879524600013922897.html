@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Speed NGMCOIN - Crystal PvP Arena</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #090c12;
+            --card-bg: #131824;
+            --primary: #f3ba2f;
+            --accent: #00d4ff;
+            --danger: #ff4757;
+            --success: #2ed573;
+            --text-main: #ffffff;
+            --text-muted: #8a94a6;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-color); color: var(--text-main); display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 85px; overflow-x: hidden; }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--card-bg); border-bottom: 1px solid #1f2738; }
+        .lang-btn { background: #1e2638; color: var(--accent); border: 1px solid var(--accent); padding: 5px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: bold; cursor: pointer; }
+        .pool-banner { background: linear-gradient(90deg, #161d2b, #111622); padding: 8px 12px; display: flex; justify-content: space-around; font-size: 0.75rem; border-bottom: 1px solid #1f2738; color: var(--text-muted); }
+        .pool-banner strong { color: var(--primary); }
+        
+        .balance-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; background: rgba(243, 186, 47, 0.08); margin: 12px 16px 0; border-radius: 14px; border: 1px solid rgba(243, 186, 47, 0.25); }
+        .balance-val { font-size: 1.5rem; font-weight: 900; color: var(--primary); }
+        
+        .tab-content { display: none; padding: 14px 16px; max-width: 500px; margin: 0 auto; width: 100%; }
+        .tab-content.active { display: block; }
+
+        .stake-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+        .stake-btn { background: var(--card-bg); border: 1px solid #263045; color: #fff; padding: 10px 6px; border-radius: 12px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .stake-btn.selected { border-color: var(--primary); background: rgba(243, 186, 47, 0.15); }
+        .stake-btn small { display: block; color: var(--success); font-size: 0.72rem; margin-top: 3px; }
+
+        .arena-box { position: relative; width: 100%; height: 270px; background: radial-gradient(circle at center, #162035 0%, #0b0f19 100%); border: 2px solid #232d42; border-radius: 18px; overflow: hidden; margin-top: 10px; }
+        .arena-hud { display: flex; justify-content: space-between; padding: 10px 14px; background: rgba(0,0,0,0.45); font-size: 0.85rem; font-weight: bold; }
+        .crystal { position: absolute; width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; cursor: pointer; animation: popIn 0.2s ease-out; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        .crystal.blue { background: rgba(0, 212, 255, 0.2); border: 2px solid #00d4ff; }
+        .crystal.gold { background: rgba(243, 186, 47, 0.25); border: 2px solid #f3ba2f; }
+        .crystal.red { background: rgba(255, 71, 87, 0.25); border: 2px solid #ff4757; }
+        @keyframes popIn { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+        .arena-overlay { position: absolute; inset: 0; background: rgba(9, 12, 18, 0.9); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; z-index: 10; }
+        .btn-main { background: linear-gradient(135deg, #f3ba2f, #d99b0c); color: #000; border: none; padding: 10px 18px; border-radius: 12px; font-weight: 900; font-size: 0.9rem; cursor: pointer; box-shadow: 0 4px 15px rgba(243, 186, 47, 0.3); }
+        .btn-main:disabled { background: #2c3545; color: #777; box-shadow: none; cursor: not-allowed; }
+
+        /* 50-Ad Pool Banner & Grid */
+        .ads-summary-card { margin-top: 10px; background: linear-gradient(135deg, #162235, #111827); border: 1px solid var(--accent); border-radius: 14px; padding: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .ads-50-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 360px; overflow-y: auto; padding-right: 4px; margin-top: 10px; }
+        .ad-card-50 { background: var(--card-bg); border: 1px solid #243047; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+        .ad-card-50.watched { border-color: #2e3b52; opacity: 0.7; }
+        .ad-card-50 h5 { font-size: 0.82rem; color: #fff; }
+        .ad-card-50 span { font-size: 0.72rem; color: var(--text-muted); }
+
+        /* 30-Second Mandatory Ad Viewer Modal */
+        .ad-modal { position: fixed; inset: 0; background: rgba(5, 8, 14, 0.96); z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+        .ad-timer-circle { width: 90px; height: 90px; border-radius: 50%; border: 4px solid var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 900; color: var(--primary); margin: 16px 0; box-shadow: 0 0 25px rgba(243, 186, 47, 0.3); }
+        .ad-frame-box { width: 100%; max-width: 380px; background: #131824; border: 1px solid #2a364f; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+
+        .quick-actions { display: flex; gap: 8px; margin-top: 10px; }
+        .quick-btn { flex: 1; background: var(--card-bg); border: 1px solid #263045; color: #fff; padding: 10px 6px; border-radius: 12px; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
+
+        .card-item { background: var(--card-bg); border: 1px solid #1f2738; border-radius: 14px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .wallet-input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #263045; background: #090c12; color: #fff; margin: 10px 0; direction: ltr; }
+        
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-bg); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #1f2738; z-index: 100; }
+        .nav-item { background: none; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.74rem; cursor: pointer; }
+        .nav-item.active { color: var(--primary); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div>💎 <strong id="username">Player</strong></div>
+        <div style="display:flex; gap:8px; align-items:center;">
+            <button class="quick-btn" style="padding:5px 10px;" onclick="switchTab('guide')" data-i18n="btn_guide">📖 الشرح</button>
+            <button class="lang-btn" id="lang-toggle" onclick="toggleLanguage()">🌐 EN</button>
+        </div>
+    </div>
+
+    <div class="pool-banner">
+        <div><span data-i18n="pool_label">🎁 صندوق التوزيع:</span> <strong id="pool-display">3,000,000</strong> NGM</div>
+        <div><span data-i18n="listing_label">💧 الإدراج:</span> <strong>12,000,000</strong> NGM</div>
+    </div>
+
+    <div class="balance-bar">
+        <div>
+            <div style="font-size:0.75rem; color:var(--text-muted);" data-i18n="your_balance">رصيدك المتاح</div>
+            <div class="balance-val"><span id="balance">10.00</span> <span style="font-size:0.9rem;">NGM</span></div>
+        </div>
+        <div style="text-align:end; font-size:0.78rem; color:var(--accent);">
+            <div><span data-i18n="matches_played">الجولات:</span> <strong id="matches-count">0</strong></div>
+            <div style="color:var(--success);" data-i18n="win_rate_badge">ربح الفائز: 90%</div>
+        </div>
+    </div>
+
+    <!-- تبويب حلبة كسر البلورات PvP -->
+    <div id="tab-arena" class="tab-content active">
+        <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;" data-i18n="select_stake">اختر قيمة تحدي الجولة (90% للفائز + 10% تعود للصندوق):</div>
+        <div class="stake-grid">
+            <div class="stake-btn selected" onclick="selectStake(0, this)">
+                <strong data-i18n="free_practice">تدريب مجاني</strong>
+                <small>+0.2 NGM</small>
+            </div>
+            <div class="stake-btn" onclick="selectStake(2, this)">
+                <strong>2 NGM</strong>
+                <small data-i18n="win_36">الفائز: 3.6 NGM</small>
+            </div>
+            <div class="stake-btn" onclick="selectStake(10, this)">
+                <strong>10 NGM</strong>
+                <small data-i18n="win_18">الفائز: 18 NGM</small>
+            </div>
+        </div>
+
+        <div class="arena-box" id="arena-box">
+            <div class="arena-hud">
+                <div style="color:var(--accent);"><span data-i18n="you">أنت</span>: <span id="player-score">0</span></div>
+                <div style="color:var(--primary);">⏱️ <span id="timer">20</span>s</div>
+                <div style="color:var(--danger);"><span data-i18n="rival">الخصم</span>: <span id="bot-score">0</span></div>
+            </div>
+            <div id="crystals-layer"></div>
+            <div class="arena-overlay" id="arena-overlay">
+                <h3 id="overlay-title" style="margin-bottom:8px;" data-i18n="ready_title">حلبة كسر البلورات PvP</h3>
+                <p id="overlay-desc" style="font-size:0.82rem; color:var(--text-muted); margin-bottom:16px;" data-i18n="ready_desc">اكسر البلورات الزرقاء والذهبية وتجنب الحمراء خلال 20 ثانية!</p>
+                <button class="btn-main" onclick="startMatch()" data-i18n="start_btn">⚔️ ابدأ الجولة الآن</button>
+            </div>
+        </div>
+
+        <!-- اختصار مركز الـ 50 إعلان -->
+        <div class="ads-summary-card">
+            <div>
+                <div style="font-size:0.85rem; font-weight:bold; color:#fff;" data-i18n="ads_banner_title">📺 مركز الإعلانات (50 إعلاناً × 30 ثانية)</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);" id="quick-ad-status">المتاح كل 24 ساعة: 0 / 3 إعلانات (1 NGM لكل إعلان)</div>
+            </div>
+            <button class="btn-main" style="padding:8px 12px; font-size:0.8rem;" onclick="switchTab('tasks')" data-i18n="open_ads_btn">افتح الـ 50</button>
+        </div>
+
+        <div class="quick-actions">
+            <button class="quick-btn" onclick="switchTab('guide')" data-i18n="btn_guide">📖 الشرح</button>
+            <button class="quick-btn" onclick="switchTab('friends')" data-i18n="btn_invite">👥 دعوة الأصدقاء</button>
+            <button class="quick-btn" onclick="switchTab('wallet')" data-i18n="btn_wallet">💼 ربط المحافظ</button>
+        </div>
+    </div>
+
+    <!-- تبويب المطارق -->
+    <div id="tab-shop" class="tab-content">
+        <h3 style="margin-bottom:6px;" data-i18n="shop_title">🔨 متجر المطارق (اقتصاد دوّار)</h3>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px;" data-i18n="shop_note">100% من قيمة المطارق تعود لصندوق التوزيع (3,000,000 NGM) لمنع التضخم.</p>
+        <div id="hammers-list"></div>
+    </div>
+
+    <!-- تبويب المهام ومركز الـ 50 إعلان -->
+    <div id="tab-tasks" class="tab-content">
+        <h3 style="margin-bottom:6px;" data-i18n="tasks_title">📺 مركز الإعلانات (50 إعلاناً | 30 ثانية)</h3>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;" id="tasks-ad-note">
+            اختر 3 إعلانات مختلفة كل 24 ساعة (مدة كل إعلان 30 ثانية = 1 NGM). الإعلان المكرر لا يمنح شيئاً.
+        </p>
+
+        <div class="card-item" style="padding:10px 14px; background:#172033; border-color:var(--primary);">
+            <span style="font-size:0.82rem; font-weight:bold;" data-i18n="daily_ad_quota">حصتك كل 24 ساعة:</span>
+            <strong style="color:var(--primary);" id="quota-counter">0 / 3</strong>
+        </div>
+
+        <!-- شبكة الـ 50 إعلان المولدة ديناميكياً -->
+        <div class="ads-50-grid" id="ads-50-container"></div>
+
+        <h4 style="margin:14px 0 8px;" data-i18n="other_tasks">🎁 مهام إضافية</h4>
+        <div class="card-item">
+            <div><h4 data-i18n="daily_task">🎁 مكافأة الدخول اليومي</h4><p style="font-size:0.78rem; color:var(--text-muted);">+2 NGM / 24h</p></div>
+            <button class="btn-main" style="padding:8px 14px; font-size:0.85rem;" onclick="claimDaily()" data-i18n="claim_btn">استلام</button>
+        </div>
+        <div class="card-item">
+            <div><h4 data-i18n="tg_task">📢 انضم لقناة NGMCOIN</h4><p style="font-size:0.78rem; color:var(--text-muted);">+5 NGM (@ngmcoin)</p></div>
+            <button class="btn-main" id="tg-btn" style="padding:8px 14px; font-size:0.85rem;" onclick="completeTgTask()" data-i18n="join_btn">انضمام</button>
+        </div>
+    </div>
+
+    <!-- تبويب دعوة الأصدقاء -->
+    <div id="tab-friends" class="tab-content">
+        <h3 style="margin-bottom:8px;" data-i18n="invite_title">👥 دعوة الأصدقاء (5 NGM)</h3>
+        <p style="color:var(--text-muted); font-size:0.83rem; margin-bottom:12px;" data-i18n="invite_desc">احصل على <strong>5 NGM</strong> فور إكمال صديقك 10 جولات عبر بوت <strong>@SpeedNgmcoin_bot</strong> لمنع التضخم والحسابات الوهمية.</p>
+        <div class="card-item" style="flex-direction:column; align-items:stretch; gap:8px;">
+            <input type="text" id="ref-link" class="wallet-input" readonly>
+            <button class="btn-main" onclick="shareTelegram()" data-i18n="share_tg">إرسال الدعوة عبر تليجرام</button>
+            <button class="quick-btn" onclick="copyReferral()" data-i18n="copy_link">نسخ الرابط</button>
+        </div>
+    </div>
+
+    <!-- تبويب المحفظة -->
+    <div id="tab-wallet" class="tab-content">
+        <h3 style="margin-bottom:8px;" data-i18n="wallet_title">💼 ربط محفظة BNB (BEP-20)</h3>
+        <p style="color:var(--text-muted); font-size:0.82rem; margin-bottom:12px;" data-i18n="wallet_desc">اربط محفظة MetaMask أو Trust Wallet على شبكة BNB Smart Chain لاستلام أرباحك من صندوق الـ 3,000,000 NGM.</p>
+        <div class="card-item" style="flex-direction:column; align-items:stretch;">
+            <input type="text" id="wallet-address" class="wallet-input" placeholder="0x...">
+            <button class="btn-main" onclick="saveWallet()" data-i18n="save_wallet">حفظ المحفظة</button>
+            <p id="wallet-status" style="color:var(--success); font-size:0.8rem; margin-top:8px; display:none;" data-i18n="wallet_saved">✅ تم ربط المحفظة بنجاح!</p>
+        </div>
+    </div>
+
+    <!-- تبويب الشرح الكامل -->
+    <div id="tab-guide" class="tab-content">
+        <h3 style="margin-bottom:12px;" data-i18n="guide_title">📖 الشرح الكامل للعبة واقتصاد NGMCOIN</h3>
+        <div class="card-item" style="flex-direction:column; align-items:flex-start; gap:10px; font-size:0.85rem; line-height:1.65;" id="guide-body"></div>
+    </div>
+
+    <!-- نافذة عرض الإعلان الإجبارية لمدة 30 ثانية -->
+    <div class="ad-modal" id="ad-modal">
+        <h3 id="modal-ad-title" style="color:var(--primary);">📺 جارٍ عرض الإعلان</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-top:6px;" id="modal-ad-sub">يرجى الانتظار 30 ثانية كاملة لاحتساب المكافأة...</p>
+        <div class="ad-timer-circle" id="ad-countdown">30</div>
+        <div class="ad-frame-box" id="ad-sponsor-content"></div>
+        <button class="quick-btn" style="max-width:200px; border-color:var(--danger); color:var(--danger);" onclick="cancelAd()" data-i18n="cancel_ad">❌ إلغاء (لن تُحتسب المكافأة)</button>
+    </div>
+
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('arena', this)"><span>⚔️</span><span data-i18n="nav_arena">الحلبة</span></button>
+        <button class="nav-item" onclick="switchTab('shop', this)"><span>🔨</span><span data-i18n="nav_shop">المطارق</span></button>
+        <button class="nav-item" onclick="switchTab('tasks', this)"><span>📺</span><span data-i18n="nav_ads">الإعلانات (50)</span></button>
+        <button class="nav-item" onclick="switchTab('friends', this)"><span>👥</span><span data-i18n="nav_friends">الأصدقاء</span></button>
+        <button class="nav-item" onclick="switchTab('wallet', this)"><span>💼</span><span data-i18n="nav_wallet">المحفظة</span></button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        const BOT_USERNAME = "SpeedNgmcoin_bot";
+        const AD_COOLDOWN_MS = 24 * 60 * 60 * 1000; // 24 ساعة
+        const AD_DURATION_SEC = 30; // مدة كل إعلان 30 ثانية
+
+        // =========================================================================
+        // 🟢 مكان إضافة الـ 50 إعلان (ضع روابطك أو أكواد Adsgram / Monetag هنا)
+        // =========================================================================
+        const ADS_LIST_50 = [
+            { id: 1,  titleAr: "إعلان #1 - راعي البلاتينيوم", titleEn: "Ad #1 - Platinum Sponsor", blockId: "", url: "https://t.me/ngmcoin", bannerText: "NGMCOIN Official Community - Join Now!" },
+            { id: 2,  titleAr: "إعلان #2 - شبكة BNB",        titleEn: "Ad #2 - BNB Network",      blockId: "", url: "https://t.me/ngmcoin", bannerText: "Trade fast on BNB Smart Chain BEP-20" },
+            { id: 3,  titleAr: "إعلان #3 - منصة التداول",    titleEn: "Ad #3 - DEX Partner",      blockId: "", url: "https://t.me/ngmcoin", bannerText: "Liquidity Pool 12,000,000 NGM" }
+            // يتم توليد بقية الإعلانات من 4 إلى 50 تلقائياً بالأسفل، ويمكنك تخصيص أي رقم منها بنفس الشكل أعلاه
+        ];
+
+        for (let i = 4; i <= 50; i++) {
+            ADS_LIST_50.push({
+                id: i,
+                titleAr: `إعلان #${i} - راعي الشبكة`,
+                titleEn: `Ad #${i} - Network Sponsor`,
+                blockId: "", // ضع Block ID الخاص بالإعلان رقم i هنا إن وجد
+                url: "https://t.me/ngmcoin", // أو رابط المعلن رقم i
+                bannerText: `Sponsor Slot #${i} - Speed NGMCOIN Partner`
+            });
+        }
+        // =========================================================================
+
+        let currentLang = 'ar';
+
+        const i18n = {
+            ar: {
+                btn_guide: "📖 الشرح", btn_invite: "👥 دعوة الأصدقاء", btn_wallet: "💼 ربط المحافظ",
+                pool_label: "🎁 صندوق التوزيع:", listing_label: "💧 الإدراج:", your_balance: "رصيدك المتاح",
+                matches_played: "الجولات:", win_rate_badge: "ربح الفائز: 90%",
+                select_stake: "اختر قيمة تحدي الجولة (90% للفائز + 10% تعود للصندوق):",
+                free_practice: "تدريب مجاني", win_36: "الفائز: 3.6 NGM", win_18: "الفائز: 18 NGM",
+                you: "أنت", rival: "الخصم", ready_title: "حلبة كسر البلورات PvP",
+                ready_desc: "اكسر البلورات الزرقاء والذهبية وتجنب الحمراء خلال 20 ثانية!",
+                start_btn: "⚔️ ابدأ الجولة الآن", ads_banner_title: "📺 مركز الإعلانات (50 إعلاناً × 30 ثانية)",
+                open_ads_btn: "افتح الـ 50", shop_title: "🔨 متجر المطارق (اقتصاد دوّار)",
+                shop_note: "100% من قيمة المطارق تعود لصندوق التوزيع (3,000,000 NGM) لمنع التضخم.",
+                tasks_title: "📺 مركز الإعلانات (50 إعلاناً | 30 ثانية)",
+                daily_ad_quota: "حصتك كل 24 ساعة:", other_tasks: "🎁 مهام إضافية",
+                daily_task: "🎁 مكافأة الدخول اليومي", tg_task: "📢 انضم لقناة NGMCOIN",
+                claim_btn: "استلام", join_btn: "انضمام", cancel_ad: "❌ إلغاء (لن تُحتسب المكافأة)",
+                invite_title: "👥 دعوة الأصدقاء (5 NGM)",
+                invite_desc: "احصل على 5 NGM فور إكمال صديقك 10 جولات عبر بوت @SpeedNgmcoin_bot لمنع التضخم والحسابات الوهمية.",
+                share_tg: "إرسال الدعوة عبر تليجرام", copy_link: "نسخ الرابط",
+                wallet_title: "💼 ربط محفظة BNB (BEP-20)",
+                wallet_desc: "اربط محفظة MetaMask أو Trust Wallet على شبكة BNB Smart Chain لاستلام أرباحك من صندوق الـ 3,000,000 NGM.",
+                save_wallet: "حفظ المحفظة", wallet_saved: "✅ تم ربط المحفظة بنجاح!",
+                guide_title: "📖 الشرح الكامل للعبة واقتصاد NGMCOIN",
+                nav_arena: "الحلبة", nav_shop: "المطارق", nav_ads: "الإعلانات (50)", nav_friends: "الأصدقاء", nav_wallet: "المحفظة",
+                guide_html: `
+                    <p><strong>1️⃣ نظام اللعب (كسر البلورات PvP):</strong><br>• تنافس لمدة 20 ثانية لكسر أكبر عدد من البلورات.<br>• 💎 <strong>البلورة الزرقاء:</strong> +10 نقاط | 🟡 <strong>البلورة الذهبية:</strong> +30 نقطة | 🔴 <strong>البلورة الحمراء:</strong> -15 نقطة.</p>
+                    <p><strong>2️⃣ قاعدة الربح 90% والاقتصاد الدوّار (صفر تضخم):</strong><br>• إجمالي المعروض ثابت عند <strong>20,000,000 NGM</strong> (لا حرق ولا زيادة).<br>• الفائز يحصل على <strong>90%</strong> من إجمالي الجولة فوراً، وتعود <strong>10%</strong> لصندوق التوزيع الدوّار (3,000,000 NGM).</p>
+                    <p><strong>3️⃣ نظام الـ 50 إعلان (30 ثانية لكل إعلان):</strong><br>• يتوفر <strong>50 إعلاناً مختلفاً</strong>؛ يُسمح للاعب باختيار <strong>3 إعلانات مختلفة كل 24 ساعة</strong>.<br>• مدة كل إعلان <strong>30 ثانية كاملة</strong> ويمنح <strong>1 NGM</strong>. في حالة مشاهدة إعلان مكرر سبقت مشاهدته، <strong>لا يحصل اللاعب على أي عملات</strong>.</p>
+                    <p><strong>4️⃣ الإحالات والسحب:</strong><br>• مكافأة دعوة الصديق <strong>5 NGM</strong> تُفعَّل بعد إكمال الصديق 10 جولات. اربط محفظة BEP-20 للاستلام.</p>`
+            },
+            en: {
+                btn_guide: "📖 Guide", btn_invite: "👥 Invite Friends", btn_wallet: "💼 Connect Wallet",
+                pool_label: "🎁 Reward Pool:", listing_label: "💧 Listing:", your_balance: "Available Balance",
+                matches_played: "Matches:", win_rate_badge: "Winner Payout: 90%",
+                select_stake: "Select Match Stake (90% to Winner + 10% Recycled to Pool):",
+                free_practice: "Free Practice", win_36: "Win: 3.6 NGM", win_18: "Win: 18 NGM",
+                you: "You", rival: "Rival", ready_title: "Crystal Breaker PvP Arena",
+                ready_desc: "Smash Blue & Gold crystals and avoid Red bombs in 20 seconds!",
+                start_btn: "⚔️ Start Match Now", ads_banner_title: "📺 Ad Center (50 Ads × 30 Sec)",
+                open_ads_btn: "Open 50 Ads", shop_title: "🔨 Hammers Shop (Circular Economy)",
+                shop_note: "100% of hammer purchases return to the 3,000,000 NGM Reward Pool (Zero Inflation).",
+                tasks_title: "📺 Ad Center (50 Ads | 30 Seconds Each)",
+                daily_ad_quota: "24h Quota Used:", other_tasks: "🎁 Extra Tasks",
+                daily_task: "🎁 Daily Login Bonus", tg_task: "📢 Join NGMCOIN Channel",
+                claim_btn: "Claim", join_btn: "Join", cancel_ad: "❌ Cancel (No Reward)",
+                invite_title: "👥 Invite Friends (5 NGM)",
+                invite_desc: "Earn 5 NGM once your invited friend completes 10 matches on @SpeedNgmcoin_bot.",
+                share_tg: "Share on Telegram", copy_link: "Copy Link",
+                wallet_title: "💼 Connect BNB Wallet (BEP-20)",
+                wallet_desc: "Connect MetaMask or Trust Wallet (BNB Smart Chain) to receive your NGM rewards.",
+                save_wallet: "Save Wallet", wallet_saved: "✅ Wallet connected successfully!",
+                guide_title: "📖 Full Game & NGMCOIN Tokenomics Guide",
+                nav_arena: "Arena", nav_shop: "Hammers", nav_ads: "Ads (50)", nav_friends: "Friends", nav_wallet: "Wallet",
+                guide_html: `
+                    <p><strong>1️⃣ Gameplay (Crystal PvP):</strong><br>• Compete in 20-second rounds to smash crystals.<br>• 💎 <strong>Blue Crystal:</strong> +10 pts | 🟡 <strong>Gold Crystal:</strong> +30 pts | 🔴 <strong>Red Crystal:</strong> -15 pts.</p>
+                    <p><strong>2️⃣ 90% Winner Payout & Circular Economy (Zero Inflation):</strong><br>• Total supply is strictly fixed at <strong>20,000,000 NGM</strong> (No minting, no burning).<br>• Winner takes <strong>90%</strong> of the pot, while <strong>10%</strong> recycles back into the 3,000,000 NGM Reward Pool.</p>
+                    <p><strong>3️⃣ 50-Ad Pool System (30 Seconds per Ad):</strong><br>• <strong>50 distinct ads</strong> are available; players can claim up to <strong>3 unique ads every 24 hours</strong>.<br>• Each ad runs for <strong>30 seconds</strong> and awards <strong>1 NGM</strong>. Watching a duplicate ad awards <strong>0 NGM</strong>.</p>
+                    <p><strong>4️⃣ Referrals & Withdrawal:</strong><br>• <strong>5 NGM</strong> referral reward unlocks after your friend plays 10 matches. Connect a BEP-20 wallet to claim.</p>`
+            }
+        };
+
+        let state = JSON.parse(localStorage.getItem('ngm_crystal_50ads_v1')) || {
+            balance: 10.0, matches: 0, poolBalance: 3000000, hammerLevel: 1, wallet: '', tgDone: false, lastDaily: 0,
+            adCycleStart: 0, cycleWatchedIds: [], allTimeWatchedIds: []
+        };
+
+        function checkAdCycleReset() {
+            const now = Date.now();
+            if (state.adCycleStart > 0 && (now - state.adCycleStart >= AD_COOLDOWN_MS)) {
+                state.adCycleStart = 0;
+                state.cycleWatchedIds = [];
+                save();
+            }
+        }
+
+        let userId = "guest";
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            userId = tg.initDataUnsafe.user.id.toString();
+            document.getElementById('username').innerText = tg.initDataUnsafe.user.first_name;
+        }
+        document.getElementById('ref-link').value = `https://t.me/${BOT_USERNAME}?start=${userId}`;
+        if (state.wallet) document.getElementById('wallet-address').value = state.wallet;
+
+        function save() { localStorage.setItem('ngm_crystal_50ads_v1', JSON.stringify(state)); }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('lang-toggle').innerText = currentLang === 'ar' ? '🌐 EN' : '🌐 عربي';
+            applyTranslations();
+            updateUI();
+        }
+
+        function applyTranslations() {
+            const dict = i18n[currentLang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.innerText = dict[key];
+            });
+            document.getElementById('guide-body').innerHTML = dict.guide_html;
+            renderShop();
+            render50Ads();
+        }
+
+        function formatRemainingTime(ms) {
+            const totalMins = Math.ceil(ms / 60000);
+            const hrs = Math.floor(totalMins / 60);
+            const mins = totalMins % 60;
+            return `${hrs}h ${mins}m`;
+        }
+
+        function updateUI() {
+            checkAdCycleReset();
+            document.getElementById('balance').innerText = state.balance.toFixed(2);
+            document.getElementById('matches-count').innerText = state.matches;
+            document.getElementById('pool-display').innerText = Math.floor(state.poolBalance).toLocaleString();
+
+            const used = state.cycleWatchedIds.length;
+            let timeInfo = '';
+            if (state.adCycleStart > 0) {
+                const rem = Math.max(0, AD_COOLDOWN_MS - (Date.now() - state.adCycleStart));
+                timeInfo = ` (⏳ ${formatRemainingTime(rem)})`;
+            }
+
+            document.getElementById('quota-counter').innerText = `${used} / 3${timeInfo}`;
+            document.getElementById('quick-ad-status').innerText = currentLang === 'ar'
+                ? `المستخدم كل 24 ساعة: ${used} / 3 إعلانات${timeInfo}`
+                : `24h Quota Used: ${used} / 3 ads${timeInfo}`;
+
+            render50Ads();
+            renderShop();
+        }
+
+        // عرض قائمة الـ 50 إعلان
+        function render50Ads() {
+            const container = document.getElementById('ads-50-container');
+            container.innerHTML = '';
+
+            ADS_LIST_50.forEach(ad => {
+                const alreadyWatched = state.allTimeWatchedIds.includes(ad.id) || state.cycleWatchedIds.includes(ad.id);
+                const title = currentLang === 'ar' ? ad.titleAr : ad.titleEn;
+                const btnLabel = alreadyWatched
+                    ? (currentLang === 'ar' ? '✅ تم (مكرر = 0)' : '✅ Watched (0 NGM)')
+                    : (currentLang === 'ar' ? '▶️ شاهد (30ث = 1 NGM)' : '▶️ Watch (30s = 1 NGM)');
+
+                const card = document.createElement('div');
+                card.className = `ad-card-50 ${alreadyWatched ? 'watched' : ''}`;
+                card.innerHTML = `
+                    <div>
+                        <h5>${title}</h5>
+                        <span>⏱️ 30s | +1 NGM</span>
+                    </div>
+                    <button class="btn-main" style="padding:7px 8px; font-size:0.75rem; ${alreadyWatched ? 'background:#242e42;color:#9aa5b8;box-shadow:none;' : ''}" onclick="start30SecAd(${ad.id})">
+                        ${btnLabel}
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // تشغيل الإعلان لمدة 30 ثانية إجبارية
+        let activeAdTimer = null;
+
+        function start30SecAd(adId) {
+            checkAdCycleReset();
+            const ad = ADS_LIST_50.find(a => a.id === adId);
+            if (!ad) return;
+
+            const isDuplicate = state.allTimeWatchedIds.includes(adId) || state.cycleWatchedIds.includes(adId);
+
+            if (!isDuplicate && state.cycleWatchedIds.length >= 3) {
+                const rem = AD_COOLDOWN_MS - (Date.now() - state.adCycleStart);
+                alert(currentLang === 'ar'
+                    ? `⚠️ لقد أكملت الـ 3 إعلانات المتاحة كل 24 ساعة! يتجدد العداد بعد ${formatRemainingTime(rem)}.`
+                    : `⚠️ You reached your 3-ad limit for 24h! Resets in ${formatRemainingTime(rem)}.`);
+                return;
+            }
+
+            // فتح رابط المعلن أو شبكة Adsgram إن تم ضبطها
+            if (window.Adsgram && ad.blockId) {
+                const AdController = window.Adsgram.init({ blockId: ad.blockId });
+                AdController.show().catch(() => {});
+            }
+
+            let secondsLeft = AD_DURATION_SEC;
+            const modal = document.getElementById('ad-modal');
+            const countdownEl = document.getElementById('ad-countdown');
+            const titleEl = document.getElementById('modal-ad-title');
+            const subEl = document.getElementById('modal-ad-sub');
+            const contentEl = document.getElementById('ad-sponsor-content');
+
+            titleEl.innerText = currentLang === 'ar' ? ad.titleAr : ad.titleEn;
+            subEl.innerText = currentLang === 'ar'
+                ? 'يرجى البقاء في هذه الشاشة 30 ثانية كاملة لاحتساب الإعلان...'
+                : 'Please stay on this screen for the full 30 seconds...';
+            countdownEl.innerText = secondsLeft;
+            contentEl.innerHTML = `
+                <p style="font-size:0.9rem; font-weight:bold; color:#fff; margin-bottom:10px;">${ad.bannerText}</p>
+                <a href="${ad.url}" target="_blank" style="display:inline-block; background:var(--accent); color:#000; padding:8px 16px; border-radius:8px; font-weight:bold; text-decoration:none; font-size:0.82rem;">
+                    ${currentLang === 'ar' ? '🔗 زيارة رابط الراعي' : '🔗 Visit Sponsor Link'}
+                </a>
+            `;
+
+            modal.style.display = 'flex';
+
+            if (activeAdTimer) clearInterval(activeAdTimer);
+            activeAdTimer = setInterval(() => {
+                secondsLeft -= 1;
+                countdownEl.innerText = secondsLeft;
+
+                if (secondsLeft <= 0) {
+                    clearInterval(activeAdTimer);
+                    activeAdTimer = null;
+                    modal.style.display = 'none';
+                    finish30SecAd(ad);
+                }
+            }, 1000);
+        }
+
+        function cancelAd() {
+            if (activeAdTimer) {
+                clearInterval(activeAdTimer);
+                activeAdTimer = null;
+            }
+            document.getElementById('ad-modal').style.display = 'none';
+            alert(currentLang === 'ar'
+                ? '⚠️ تم إلغاء الإعلان قبل إتمام الـ 30 ثانية، لم تحصل على أي عملات.'
+                : '⚠️ Ad cancelled before 30 seconds. 0 NGM awarded.');
+        }
+
+        function finish30SecAd(ad) {
+            const isDuplicate = state.allTimeWatchedIds.includes(ad.id) || state.cycleWatchedIds.includes(ad.id);
+
+            if (isDuplicate) {
+                alert(currentLang === 'ar'
+                    ? '⚠️ هذا الإعلان مكرر! سبقت مشاهدته من قبل ولن تحصل على أي عملات إضافية.'
+                    : '⚠️ Duplicate Ad! You already watched this ad before. 0 NGM awarded.');
+                return;
+            }
+
+            if (state.cycleWatchedIds.length >= 3) {
+                alert(currentLang === 'ar'
+                    ? '⚠️ اكتمل الحد الأقصى (3 إعلانات كل 24 ساعة).'
+                    : '⚠️ Daily 3-ad limit reached.');
+                return;
+            }
+
+            if (state.adCycleStart === 0) {
+                state.adCycleStart = Date.now();
+            }
+            state.cycleWatchedIds.push(ad.id);
+            state.allTimeWatchedIds.push(ad.id);
+            state.balance += 1.0;
+            state.poolBalance -= 1.0;
+
+            save();
+            updateUI();
+            alert(currentLang === 'ar'
+                ? `🎉 أتممت 30 ثانية بنجاح! حصلت على +1.00 NGM (${state.cycleWatchedIds.length}/3 اليوم).`
+                : `🎉 30 seconds completed! You earned +1.00 NGM (${state.cycleWatchedIds.length}/3 today).`);
+        }
+
+        // PvP Game Logic
+        let selectedStake = 0;
+        let matchActive = false;
+        let playerScore = 0, botScore = 0, timeLeft = 20;
+        let spawnInterval, timerInterval;
+
+        function selectStake(amount, el) {
+            if (matchActive) return;
+            selectedStake = amount;
+            document.querySelectorAll('.stake-btn').forEach(b => b.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function startMatch() {
+            if (selectedStake > 0 && state.balance < selectedStake) {
+                alert(currentLang === 'ar' ? '❌ رصيدك غير كافٍ لهذه الجولة!' : '❌ Insufficient NGM balance!');
+                return;
+            }
+            if (selectedStake > 0) state.balance -= selectedStake;
+            updateUI();
+
+            matchActive = true;
+            playerScore = 0; botScore = 0; timeLeft = 20;
+            document.getElementById('player-score').innerText = '0';
+            document.getElementById('bot-score').innerText = '0';
+            document.getElementById('timer').innerText = '20';
+            document.getElementById('arena-overlay').style.display = 'none';
+            document.getElementById('crystals-layer').innerHTML = '';
+
+            spawnInterval = setInterval(spawnCrystal, 550);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').innerText = timeLeft;
+                botScore += Math.floor(Math.random() * 14);
+                document.getElementById('bot-score').innerText = botScore;
+                if (timeLeft <= 0) endMatch();
+            }, 1000);
+        }
+
+        function spawnCrystal() {
+            if (!matchActive) return;
+            const layer = document.getElementById('crystals-layer');
+            const c = document.createElement('div');
+            const rand = Math.random();
+            let type = 'blue', icon = '💎', pts = 10 + (state.hammerLevel - 1) * 2;
+            if (rand > 0.78) { type = 'red'; icon = '🔴'; pts = -15; }
+            else if (rand > 0.52) { type = 'gold'; icon = '🟡'; pts = 30 + (state.hammerLevel - 1) * 5; }
+
+            c.className = `crystal ${type}`;
+            c.innerText = icon;
+            c.style.left = Math.floor(Math.random() * 80 + 5) + '%';
+            c.style.top = Math.floor(Math.random() * 65 + 18) + '%';
+
+            c.onpointerdown = () => {
+                if (!matchActive) return;
+                playerScore = Math.max(0, playerScore + pts);
+                document.getElementById('player-score').innerText = playerScore;
+                if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred(pts > 0 ? 'light' : 'heavy');
+                c.remove();
+            };
+
+            layer.appendChild(c);
+            setTimeout(() => { if (c.parentNode) c.remove(); }, 1100);
+        }
+
+        function endMatch() {
+            matchActive = false;
+            clearInterval(spawnInterval);
+            clearInterval(timerInterval);
+            document.getElementById('crystals-layer').innerHTML = '';
+            state.matches += 1;
+
+            const won = playerScore >= botScore;
+            let msg = '';
+            if (won) {
+                if (selectedStake === 0) {
+                    state.balance += 0.2;
+                    state.poolBalance -= 0.2;
+                    msg = currentLang === 'ar' ? '🎉 فزت! ربحت +0.20 NGM' : '🎉 You Won! +0.20 NGM';
+                } else {
+                    const totalPot = selectedStake * 2;
+                    const winnerShare = totalPot * 0.90;
+                    const poolShare = totalPot * 0.10;
+                    state.balance += winnerShare;
+                    state.poolBalance += poolShare;
+                    msg = currentLang === 'ar'
+                        ? `🏆 فوز ساحق! حصلت على ${winnerShare.toFixed(2)} NGM (90%) وعادت ${poolShare.toFixed(2)} NGM للصندوق.`
+                        : `🏆 Victory! You won ${winnerShare.toFixed(2)} NGM (90%) and ${poolShare.toFixed(2)} NGM recycled to pool.`;
+                }
+            } else {
+                if (selectedStake > 0) state.poolBalance += (selectedStake * 2) * 0.10;
+                msg = currentLang === 'ar' ? '😔 خسرت الجولة! حاول مرة أخرى.' : '😔 You lost the round! Try again.';
+            }
+
+            save(); updateUI();
+            document.getElementById('overlay-title').innerText = won ? (currentLang === 'ar' ? 'انتصار!' : 'Victory!') : (currentLang === 'ar' ? 'انتهت الجولة' : 'Match Over');
+            document.getElementById('overlay-desc').innerText = msg;
+            document.getElementById('arena-overlay').style.display = 'flex';
+        }
+
+        function renderShop() {
+            const hammers = [
+                { lvl: 2, nameAr: 'مطرقة الياقوت', nameEn: 'Ruby Hammer', descAr: '+2 نقاط إضافية لكل بلورة', descEn: '+2 bonus pts per crystal', cost: 15 },
+                { lvl: 3, nameAr: 'مطرقة الألماس', nameEn: 'Diamond Hammer', descAr: '+5 نقاط إضافية للبلورة الذهبية', descEn: '+5 bonus pts on gold crystals', cost: 40 }
+            ];
+            const list = document.getElementById('hammers-list');
+            list.innerHTML = '';
+            hammers.forEach(h => {
+                const owned = state.hammerLevel >= h.lvl;
+                list.innerHTML += `
+                    <div class="card-item">
+                        <div>
+                            <h4>${currentLang === 'ar' ? h.nameAr : h.nameEn}</h4>
+                            <p style="font-size:0.78rem; color:var(--text-muted);">${currentLang === 'ar' ? h.descAr : h.descEn}</p>
+                        </div>
+                        <button class="btn-main" style="padding:8px 14px; font-size:0.85rem;" ${owned || state.balance < h.cost ? 'disabled' : ''} onclick="buyHammer(${h.lvl}, ${h.cost})">
+                            ${owned ? '✅' : h.cost + ' NGM'}
+                        </button>
+                    </div>`;
+            });
+        }
+
+        function buyHammer(lvl, cost) {
+            if (state.balance >= cost && state.hammerLevel < lvl) {
+                state.balance -= cost;
+                state.poolBalance += cost;
+                state.hammerLevel = lvl;
+                save(); updateUI();
+            }
+        }
+
+        function claimDaily() {
+            if (Date.now() - state.lastDaily >= 86400000) {
+                state.balance += 2; state.poolBalance -= 2; state.lastDaily = Date.now();
+                save(); updateUI();
+                alert(currentLang === 'ar' ? '✅ تم استلام 2 NGM!' : '✅ Claimed 2 NGM!');
+            } else {
+                alert(currentLang === 'ar' ? '⏳ عد غداً للمكافأة القادمة!' : '⏳ Come back tomorrow!');
+            }
+        }
+
+        function completeTgTask() {
+            if (!state.tgDone) {
+                window.open('https://t.me/ngmcoin', '_blank');
+                state.tgDone = true; state.balance += 5; state.poolBalance -= 5;
+                document.getElementById('tg-btn').disabled = true;
+                save(); updateUI();
+            }
+        }
+
+        function switchTab(name, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            if (btn) {
+                document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                btn.classList.add('active');
+            }
+        }
+
+        function shareTelegram() {
+            const link = document.getElementById('ref-link').value;
+            const text = encodeURIComponent("💎 تحدَّني في لعبة كسر البلورات Speed NGMCOIN! الفائز يربح 90% من الجولة!");
+            window.open(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${text}`, '_blank');
+        }
+
+        function copyReferral() {
+            navigator.clipboard.writeText(document.getElementById('ref-link').value);
+            alert(currentLang === 'ar' ? '✅ تم نسخ الرابط!' : '✅ Link copied!');
+        }
+
+        function saveWallet() {
+            const w = document.getElementById('wallet-address').value.trim();
+            if (w.startsWith('0x') && w.length === 42) {
+                state.wallet = w; save();
+                document.getElementById('wallet-status').style.display = 'block';
+            } else {
+                alert(currentLang === 'ar' ? '❌ أدخل عنوان محفظة BEP-20 صحيح' : '❌ Enter a valid BEP-20 address');
+            }
+        }
+
+        setInterval(updateUI, 30000);
+        applyTranslations();
+        updateUI();
+    </script>
+</body>
+</html>

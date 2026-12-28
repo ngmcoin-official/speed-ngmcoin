@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Speed NGMCOIN - Crystal PvP Arena</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #090d16;
+            --card-bg: #131926;
+            --primary: #f3ba2f;
+            --secondary: #00d4ff;
+            --danger: #ff4757;
+            --success: #2ed573;
+            --demo: #a29bfe;
+            --text-main: #ffffff;
+            --text-muted: #8a94a6;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-color); color: var(--text-main); display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 85px; overflow-x: hidden; }
+        
+        .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; background: var(--card-bg); border-bottom: 1px solid #232c3d; }
+        .user-info { display: flex; align-items: center; gap: 6px; font-weight: bold; font-size: 0.9rem; }
+        .top-actions { display: flex; gap: 6px; }
+        .pill-btn { background: #1e2738; border: 1px solid #323f57; color: #fff; padding: 6px 10px; border-radius: 18px; font-size: 0.78rem; cursor: pointer; font-weight: bold; }
+        .pill-btn.lang { border-color: var(--secondary); color: var(--secondary); }
+
+        .econ-bar { background: linear-gradient(90deg, #161f30, #101622); padding: 8px 10px; display: flex; justify-content: space-around; font-size: 0.74rem; border-bottom: 1px solid #232c3d; color: var(--text-muted); }
+        .econ-bar strong { color: var(--primary); }
+
+        .balance-card { background: radial-gradient(circle at top right, #1e2942, #131926); margin: 12px 15px 6px; padding: 14px; border-radius: 16px; border: 1px solid #2a364f; display: flex; justify-content: space-between; align-items: center; }
+        .bal-value { font-size: 1.75rem; font-weight: 900; color: var(--primary); }
+        .demo-pill { background: rgba(162, 155, 254, 0.12); border: 1px solid var(--demo); color: var(--demo); padding: 6px 10px; border-radius: 12px; font-size: 0.76rem; text-align: center; }
+        .refill-btn { background: var(--demo); color: #090d16; border: none; padding: 4px 8px; border-radius: 8px; font-weight: bold; font-size: 0.72rem; margin-top: 4px; cursor: pointer; }
+
+        .tab-content { display: none; padding: 10px 15px; max-width: 500px; margin: 0 auto; width: 100%; }
+        .tab-content.active { display: block; }
+
+        .stake-selector { display: flex; gap: 8px; margin-bottom: 8px; }
+        .stake-btn { flex: 1; background: var(--card-bg); border: 1px solid #2c384f; color: #fff; padding: 9px 4px; border-radius: 10px; font-size: 0.78rem; cursor: pointer; text-align: center; }
+        .stake-btn.selected { border-color: var(--primary); background: rgba(243, 186, 47, 0.15); color: var(--primary); font-weight: bold; }
+        .stake-btn.demo-mode.selected { border-color: var(--demo); background: rgba(162, 155, 254, 0.18); color: var(--demo); }
+
+        .rules-strip { display: flex; justify-content: space-between; align-items: center; background: #131926; border: 1px solid #2a364f; border-radius: 10px; padding: 7px 10px; margin-bottom: 8px; font-size: 0.74rem; }
+        .rule-good { color: var(--success); font-weight: bold; }
+        .rule-bad { color: var(--danger); font-weight: bold; }
+
+        .arena-box { position: relative; width: 100%; height: 295px; background: radial-gradient(circle at center, #141d30 0%, #090d16 100%); border: 2px solid #2a364f; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+        .arena-hud { display: flex; justify-content: space-between; padding: 10px 14px; background: rgba(9, 13, 22, 0.88); font-size: 0.82rem; font-weight: bold; z-index: 10; border-bottom: 1px solid #1f283b; }
+        .arena-overlay { position: absolute; inset: 0; background: rgba(9, 13, 22, 0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 20; padding: 20px; text-align: center; }
+        
+        .star-item { position: absolute; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; cursor: pointer; z-index: 5; transition: transform 0.05s; }
+        .star-item:active { transform: scale(0.85); }
+        .star-gold { background: radial-gradient(circle, rgba(243,186,47,0.35), rgba(243,186,47,0.08)); border: 2px solid var(--primary); box-shadow: 0 0 12px rgba(243, 186, 47, 0.5); }
+        .star-blue { background: radial-gradient(circle, rgba(0,212,255,0.4), rgba(0,212,255,0.08)); border: 2px solid var(--secondary); box-shadow: 0 0 14px rgba(0, 212, 255, 0.6); }
+        .star-trap { background: radial-gradient(circle, rgba(255,71,87,0.35), rgba(255,71,87,0.08)); border: 2px dashed var(--danger); box-shadow: 0 0 12px rgba(255, 71, 87, 0.5); }
+
+        .btn-primary { background: linear-gradient(135deg, #ffd54f, #f3ba2f); color: #090d16; border: none; padding: 12px 20px; border-radius: 12px; font-weight: 800; font-size: 0.92rem; cursor: pointer; }
+        .btn-primary:disabled { background: #2c3545; color: #6b7280; cursor: not-allowed; }
+        
+        .card-item { background: var(--card-bg); border: 1px solid #232c3d; border-radius: 14px; padding: 13px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .ads-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 410px; overflow-y: auto; padding-right: 2px; }
+        .ad-slot { background: var(--card-bg); border: 1px solid #2a364f; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+        .ad-slot.watched { border-color: var(--success); opacity: 0.65; }
+        
+        .ad-modal { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.96); z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+        .timer-circle { width: 90px; height: 90px; border-radius: 50%; border: 5px solid var(--primary); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 900; color: var(--primary); margin: 15px 0; }
+
+        .wallet-input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #2c384f; background: #090d16; color: #fff; margin: 10px 0; direction: ltr; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-bg); display: flex; justify-content: space-around; padding: 9px 0; border-top: 1px solid #232c3d; z-index: 100; }
+        .nav-item { background: none; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.72rem; cursor: pointer; }
+        .nav-item.active { color: var(--primary); font-weight: bold; }
+        .float-score { position: absolute; font-weight: 900; font-size: 1.2rem; pointer-events: none; z-index: 15; animation: popUp 0.6s ease-out forwards; }
+        @keyframes popUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-45px); } }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="user-info">💎 <span id="player-name">NGM Player</span></div>
+        <div class="top-actions">
+            <button class="pill-btn" onclick="switchTab('guide')" id="btn-guide-top">📖 الشرح</button>
+            <button class="pill-btn lang" onclick="toggleLang()" id="btn-lang">🌐 EN</button>
+        </div>
+    </div>
+
+    <div class="econ-bar">
+        <div><span data-i18n="poolLabel">🎁 صندوق التوزيع:</span> <strong>3,000,000 NGM</strong></div>
+        <div><span data-i18n="liqLabel">💧 الإدراج:</span> <strong>12,000,000 NGM</strong></div>
+    </div>
+
+    <div class="balance-card">
+        <div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);" data-i18n="yourBal">رصيد العملات الحقيقية</div>
+            <div class="bal-value"><span id="balance">0.00</span> <span style="font-size: 0.95rem;">NGM</span></div>
+            <div style="font-size: 0.72rem; color: var(--success);" data-i18n="winRule">ربح الفائز: 95% + 5% تعود للصندوق</div>
+        </div>
+        <div class="demo-pill">
+            <div data-i18n="demoBalLabel">🎮 تدريب وهمي</div>
+            <strong style="font-size: 0.95rem;"><span id="demo-balance">10.00</span> DEMO</strong>
+            <div id="refill-box" style="display:none;">
+                <button class="refill-btn" onclick="refillDemo()" data-i18n="refillBtn">🔄 تجديد 10 مجاناً</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-arena" class="tab-content active">
+        <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px;" data-i18n="selectStake">اختر نوع الجولة (1 أو 2 عملة حقيقية، أو تدريب وهمي):</div>
+        <div class="stake-selector">
+            <button class="stake-btn demo-mode selected" onclick="selectStake('demo', this)">
+                <strong data-i18n="freeTrain">تدريب وهمي</strong><br><span style="color:var(--demo);">1 DEMO -> +2</span>
+            </button>
+            <button class="stake-btn" onclick="selectStake(1, this)">
+                <strong>1 NGM</strong><br><span style="color:var(--success);" data-i18n="win1">الفائز: 1.90 NGM</span>
+            </button>
+            <button class="stake-btn" onclick="selectStake(2, this)">
+                <strong>2 NGM</strong><br><span style="color:var(--success);" data-i18n="win2">الفائز: 3.80 NGM</span>
+            </button>
+        </div>
+
+        <div class="rules-strip">
+            <span class="rule-good" data-i18n="goodShapes">✅ اربح: ⭐ (+10) | 💎 (+25)</span>
+            <span class="rule-bad" data-i18n="badShapes">❌ خسارة فورية: ✴️ | 🌟</span>
+        </div>
+
+        <div class="arena-box" id="arena-box">
+            <div class="arena-hud">
+                <span style="color: var(--success);"><span data-i18n="you">أنت:</span> <span id="my-score">0</span></span>
+                <span style="color: var(--primary);">⏱️ <span id="time-left">20</span>s</span>
+                <span style="color: var(--danger);"><span data-i18n="opp">الخصم:</span> <span id="opp-score">0</span></span>
+            </div>
+
+            <div class="arena-overlay" id="arena-overlay">
+                <h3 style="margin-bottom: 6px;" data-i18n="arenaTitle">⚔️ حلبة النجوم السريعة</h3>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5;" data-i18n="arenaDesc">اجمع النجوم الصحيحة (⭐ و 💎) بسرعة! لمس أي شكل خادع (✴️ أو 🌟) يُنهي الجولة بالخسارة فوراً.</p>
+                <button class="btn-primary" onclick="startMatch()" data-i18n="startBtn">⚔️ ابدأ الجولة الآن</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-ads" class="tab-content">
+        <div class="card-item" style="background: linear-gradient(135deg, #1b2538, #131926); border-color: var(--primary);">
+            <div>
+                <h4 style="color: var(--primary);" data-i18n="adsCenterTitle">📺 مركز الإعلانات (50 إعلاناً × 30 ثانية)</h4>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 3px;" data-i18n="adsCenterRule">شاهد 3 إعلانات مختلفة كل 24 ساعة (1 NGM لكل إعلان). الإعلان المكرر = 0 NGM.</p>
+            </div>
+            <div style="text-align: center; min-width: 75px;">
+                <strong style="color: var(--secondary); font-size: 1.1rem;"><span id="ads-count">0</span> / 3</strong>
+                <div id="ads-reset-timer" style="font-size: 0.68rem; color: var(--text-muted);">24h</div>
+            </div>
+        </div>
+        <div class="ads-grid" id="ads-grid"></div>
+    </div>
+
+    <div id="tab-shop" class="tab-content">
+        <h3 style="margin-bottom: 8px; font-size: 1rem;" data-i18n="shopTitle">🔨 المطارق والمهام (100% يعود للصندوق)</h3>
+        <div id="hammers-list"></div>
+        <div class="card-item">
+            <div>
+                <h4 data-i18n="tgTaskTitle">📢 اشترك في قناة NGMCOIN</h4>
+                <p style="font-size: 0.78rem; color: var(--text-muted);">+2.00 NGM (@ngmcoin)</p>
+            </div>
+            <button class="btn-primary" style="padding: 8px 12px; font-size: 0.8rem;" id="btn-tg-task" onclick="claimTgTask()" data-i18n="joinBtn">اشتراك (+2)</button>
+        </div>
+    </div>
+
+    <div id="tab-friends" class="tab-content">
+        <h3 style="margin-bottom: 8px; font-size: 1rem;" data-i18n="refTitle">👥 دعوة الأصدقاء (5 NGM)</h3>
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5;" data-i18n="refDesc">احصل على <strong>5.00 NGM</strong> من صندوق التوزيع لكل صديق ينضم عبر رابطك في <strong>@SpeedNgmcoin_bot</strong> ويكمل <strong>10 جولات</strong> (لمنع التضخم).</p>
+        <div class="card-item" style="flex-direction: column; align-items: stretch;">
+            <input type="text" id="ref-link" class="wallet-input" readonly>
+            <button class="btn-primary" onclick="shareRef()" data-i18n="shareBtn">إرسال الدعوة عبر تليجرام</button>
+            <button class="pill-btn" style="margin-top: 8px; padding: 10px;" onclick="copyRef()" data-i18n="copyBtn">نسخ الرابط</button>
+        </div>
+    </div>
+
+    <div id="tab-wallet" class="tab-content">
+        <h3 style="margin-bottom: 8px; font-size: 1rem;" data-i18n="walletTitle">💼 ربط محفظة BEP-20</h3>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px; line-height: 1.5;" data-i18n="walletDesc">اربط محفظة MetaMask أو Trust Wallet على شبكة BNB Smart Chain لاستلام عملاتك الحقيقية فقط (عملات التدريب DEMO وهمية ولا تُسحب).</p>
+        <div class="card-item" style="flex-direction: column; align-items: stretch;">
+            <input type="text" id="wallet-input" class="wallet-input" placeholder="0x...">
+            <button class="btn-primary" onclick="saveWallet()" data-i18n="saveWalletBtn">حفظ المحفظة</button>
+            <p id="wallet-msg" style="color: var(--success); font-size: 0.8rem; margin-top: 8px; display: none;" data-i18n="walletSaved">✅ تم حفظ المحفظة بنجاح!</p>
+        </div>
+    </div>
+
+    <div id="tab-guide" class="tab-content">
+        <h3 style="margin-bottom: 10px; font-size: 1rem;" data-i18n="guideTitle">📖 شرح لعبة Speed NGMCOIN وقواعدها</h3>
+        <div class="card-item" style="flex-direction: column; align-items: flex-start; gap: 10px; font-size: 0.83rem; line-height: 1.65;" id="guide-body"></div>
+    </div>
+
+    <div class="ad-modal" id="ad-modal">
+        <h3 style="color: var(--primary);" id="modal-ad-title">إعلان #1</h3>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 6px;" data-i18n="wait30">انتظر انتهاء الـ 30 ثانية لاستلام 1.00 NGM</p>
+        <div class="timer-circle" id="ad-countdown">30</div>
+        <div style="background: #131926; border: 1px solid #2a364f; padding: 15px; border-radius: 14px; width: 100%; max-width: 340px; margin-bottom: 16px;">
+            <p style="font-size: 0.9rem; font-weight: bold;" id="modal-ad-banner">🚀 NGMCOIN Official Partner</p>
+            <a id="modal-ad-link" href="https://t.me/ngmcoin" target="_blank" style="display:inline-block; margin-top:8px; color: var(--secondary); font-size: 0.82rem;">🔗 فتح رابط المعلن</a>
+        </div>
+        <button class="pill-btn" style="border-color: var(--danger); color: var(--danger);" onclick="cancelAd()" data-i18n="cancelAd">إغلاق (لن تحصل على المكافأة)</button>
+    </div>
+
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('arena', this)"><span>⚔️</span><span data-i18n="navArena">الحلبة</span></button>
+        <button class="nav-item" onclick="switchTab('ads', this)"><span>📺</span><span data-i18n="navAds">الإعلانات (50)</span></button>
+        <button class="nav-item" onclick="switchTab('shop', this)"><span>🔨</span><span data-i18n="navShop">المطارق</span></button>
+        <button class="nav-item" onclick="switchTab('friends', this)"><span>👥</span><span data-i18n="navFriends">الأصدقاء</span></button>
+        <button class="nav-item" onclick="switchTab('wallet', this)"><span>💼</span><span data-i18n="navWallet">المحفظة</span></button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        const BOT_USERNAME = "SpeedNgmcoin_bot";
+        let currentLang = 'ar';
+
+        const ADS_LIST_50 = Array.from({ length: 50 }, (_, i) => ({
+            id: `ad_${i + 1}`,
+            num: i + 1,
+            blockId: "",
+            url: "https://t.me/ngmcoin",
+            bannerAr: `إعلان ممول رقم #${i + 1} - اضغط للزيارة`,
+            bannerEn: `Sponsored Ad #${i + 1} - Tap to Visit`
+        }));
+
+        const i18n = {
+            ar: {
+                guideTop: "📖 الشرح", langBtn: "🌐 EN", poolLabel: "🎁 صندوق التوزيع:", liqLabel: "💧 الإدراج:",
+                yourBal: "رصيد العملات الحقيقية", winRule: "ربح الفائز: 95% + 5% تعود للصندوق",
+                demoBalLabel: "🎮 تدريب وهمي", refillBtn: "🔄 تجديد 10 مجاناً",
+                selectStake: "اختر نوع الجولة (1 أو 2 عملة حقيقية، أو تدريب وهمي):",
+                freeTrain: "تدريب وهمي", win1: "الفائز: 1.90 NGM", win2: "الفائز: 3.80 NGM",
+                goodShapes: "✅ اربح: ⭐ (+10) | 💎 (+25)", badShapes: "❌ خسارة فورية: ✴️ | 🌟",
+                you: "أنت:", opp: "الخصم:", arenaTitle: "⚔️ حلبة النجوم السريعة",
+                arenaDesc: "اجمع النجوم الصحيحة (⭐ و 💎) بسرعة! لمس أي شكل خادع (✴️ أو 🌟) يُنهي الجولة بالخسارة فوراً.",
+                startBtn: "⚔️ ابدأ الجولة الآن", adsCenterTitle: "📺 مركز الإعلانات (50 إعلاناً × 30 ثانية)",
+                adsCenterRule: "شاهد 3 إعلانات مختلفة كل 24 ساعة (1 NGM لكل إعلان). الإعلان المكرر = 0 NGM.",
+                shopTitle: "🔨 المطارق والمهام (100% يعود للصندوق)", tgTaskTitle: "📢 اشترك في قناة NGMCOIN",
+                joinBtn: "اشتراك (+2)", refTitle: "👥 دعوة الأصدقاء (5 NGM)",
+                refDesc: "احصل على <strong>5.00 NGM</strong> من صندوق التوزيع لكل صديق ينضم عبر رابطك في <strong>@SpeedNgmcoin_bot</strong> ويكمل <strong>10 جولات</strong> (لمنع التضخم).",
+                shareBtn: "إرسال الدعوة عبر تليجرام", copyBtn: "نسخ الرابط", walletTitle: "💼 ربط محفظة BEP-20",
+                walletDesc: "اربط محفظة MetaMask أو Trust Wallet على شبكة BNB Smart Chain لاستلام عملاتك الحقيقية فقط (عملات التدريب DEMO وهمية ولا تُسحب).",
+                saveWalletBtn: "حفظ المحفظة", walletSaved: "✅ تم حفظ المحفظة بنجاح!",
+                guideTitle: "📖 شرح لعبة Speed NGMCOIN وقواعدها", wait30: "انتظر انتهاء الـ 30 ثانية لاستلام 1.00 NGM",
+                cancelAd: "إغلاق (لن تحصل على المكافأة)", navArena: "الحلبة", navAds: "الإعلانات (50)",
+                navShop: "المطارق", navFriends: "الأصدقاء", navWallet: "المحفظة",
+                guideHtml: `
+                    <p>1️⃣ <strong>قواعد الحلبة والخسارة الفورية:</strong> التقط الأشكال الصحيحة (<strong>⭐ +10</strong> و <strong>💎 +25</strong>) وتجنب الأشكال الخادعة (<strong>✴️</strong> و <strong>🌟</strong>). لمس أي شكل خادع يُنهي الجولة بالخسارة فوراً!</p>
+                    <p>2️⃣ <strong>التدريب الوهمي المجاني (10 DEMO):</strong> تحصل على 10 عملات وهمية للتدريب تتجدد مجاناً كلما نفدت؛ هي للتدريب فقط ولا تُسحب ولا تؤثر على العملات الحقيقية.</p>
+                    <p>3️⃣ <strong>التحدي بالعملة الحقيقية (1 أو 2 NGM فقط):</strong> يمكنك اللعب بـ <strong>1 NGM</strong> (الفائز يأخذ 1.90) أو <strong>2 NGM</strong> (الفائز يأخذ 3.80)، وتعود الـ <strong>5%</strong> الباقية لصندوق التوزيع لمنع التضخم.</p>
+                    <p>4️⃣ <strong>مركز الإعلانات (50 إعلاناً × 30 ثانية):</strong> اختر 3 إعلانات مختلفة كل 24 ساعة (1 NGM لكل إعلان). الإعلان المكرر لا يمنح شيئاً.</p>
+                    <p>5️⃣ <strong>الاقتصاد والإحالات:</strong> المعروض ثابت 20,000,000 NGM (12 مليون للإدراج + 3 مليون صندوق توزيع دوّار). دعوة الصديق تمنح <strong>5 NGM</strong> بعد إكماله 10 جولات، والاشتراك في القناة يمنح <strong>2 NGM</strong>.</p>
+                `
+            },
+            en: {
+                guideTop: "📖 Guide", langBtn: "🌐 عربي", poolLabel: "🎁 Reward Pool:", liqLabel: "💧 Listing:",
+                yourBal: "Real Token Balance", winRule: "Winner: 95% + 5% Recycled to Pool",
+                demoBalLabel: "🎮 Free Demo", refillBtn: "🔄 Refill 10 Free",
+                selectStake: "Select Match Mode (1 or 2 Real NGM, or Free Demo):",
+                freeTrain: "Free Demo", win1: "Win: 1.90 NGM", win2: "Win: 3.80 NGM",
+                goodShapes: "✅ Win: ⭐ (+10) | 💎 (+25)", badShapes: "❌ Instant Loss: ✴️ | 🌟",
+                you: "You:", opp: "Rival:", arenaTitle: "⚔️ Speed Stars Arena",
+                arenaDesc: "Tap valid shapes (⭐ & 💎) fast! Touching any decoy shape (✴️ or 🌟) causes an INSTANT LOSS!",
+                startBtn: "⚔️ Start Match Now", adsCenterTitle: "📺 Ads Center (50 Ads × 30s)",
+                adsCenterRule: "Watch 3 different ads every 24h (1 NGM each). Duplicate ad = 0 NGM.",
+                shopTitle: "🔨 Hammers & Tasks (100% Recycled)", tgTaskTitle: "📢 Join NGMCOIN Channel",
+                joinBtn: "Join (+2)", refTitle: "👥 Invite Friends (5 NGM)",
+                refDesc: "Earn <strong>5.00 NGM</strong> from the pool when a friend joins via <strong>@SpeedNgmcoin_bot</strong> and completes <strong>10 matches</strong>.",
+                shareBtn: "Share via Telegram", copyBtn: "Copy Link", walletTitle: "💼 Connect BEP-20 Wallet",
+                walletDesc: "Save your BNB Smart Chain wallet to receive real NGM tokens only (DEMO coins cannot be withdrawn).",
+                saveWalletBtn: "Save Wallet", walletSaved: "✅ Wallet saved successfully!",
+                guideTitle: "📖 Speed NGMCOIN Rules & Guide", wait30: "Wait 30 seconds to claim 1.00 NGM",
+                cancelAd: "Close (No Reward)", navArena: "Arena", navAds: "Ads (50)",
+                navShop: "Hammers", navFriends: "Friends", navWallet: "Wallet",
+                guideHtml: `
+                    <p>1️⃣ <strong>Instant-Loss Rules:</strong> Tap valid shapes (<strong>⭐ +10</strong> & <strong>💎 +25</strong>) and avoid decoys (<strong>✴️</strong> & <strong>🌟</strong>). Touching any decoy causes an instant loss!</p>
+                    <p>2️⃣ <strong>Free Demo Mode (10 DEMO):</strong> Start with 10 virtual DEMO coins that refill for free whenever empty. Demo coins cannot be withdrawn.</p>
+                    <p>3️⃣ <strong>Real NGM Matches (1 or 2 NGM only):</strong> Play for <strong>1 NGM</strong> (Winner gets 1.90) or <strong>2 NGM</strong> (Winner gets 3.80). The remaining <strong>5%</strong> goes back to the Reward Pool.</p>
+                    <p>4️⃣ <strong>50 Ads Center (30s each):</strong> Watch up to 3 different ads every 24h (1 NGM per ad). Watching a duplicate ad gives 0 NGM.</p>
+                    <p>5️⃣ <strong>Zero-Inflation Tokenomics:</strong> Fixed 20M supply (12M Listing + 3M Recycled Pool). Friend invite = <strong>5 NGM</strong> after 10 matches; Channel join = <strong>2 NGM</strong>.</p>
+                `
+            }
+        };
+
+        let userId = "player_1";
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            userId = tg.initDataUnsafe.user.id.toString();
+            document.getElementById('player-name').innerText = tg.initDataUnsafe.user.first_name;
+        }
+        document.getElementById('ref-link').value = `https://t.me/${BOT_USERNAME}?start=${userId}`;
+
+        let state = JSON.parse(localStorage.getItem('ngm_crystal_v10')) || {
+            balance: 0,
+            demoBalance: 10,
+            matches: 0,
+            wallet: '',
+            tgJoined: false,
+            adCycleStart: 0,
+            watchedAdIds: [],
+            hammers: [
+                { id: 1, nameAr: "مطرقة التركيز", nameEn: "Focus Hammer", descAr: "+5 نقاط إضافية لكل ⭐", descEn: "+5 bonus pts per ⭐", cost: 4, level: 0 },
+                { id: 2, nameAr: "مطرقة الألماس", nameEn: "Diamond Hammer", descAr: "+10 نقاط إضافية لكل 💎", descEn: "+10 bonus pts per 💎", cost: 10, level: 0 }
+            ]
+        };
+
+        if (state.wallet) document.getElementById('wallet-input').value = state.wallet;
+        if (state.tgJoined) { document.getElementById('btn-tg-task').disabled = true; document.getElementById('btn-tg-task').innerText = "✅"; }
+
+        let currentStake = 'demo';
+        let gameTimer = null, spawnTimer = null, oppTimer = null, adInterval = null;
+        let myScore = 0, oppScore = 0, timeLeft = 20, isPlaying = false;
+
+        function saveState() { localStorage.setItem('ngm_crystal_v10', JSON.stringify(state)); }
+
+        function checkAdCycle() {
+            const now = Date.now();
+            if (state.adCycleStart > 0 && (now - state.adCycleStart >= 86400000)) {
+                state.adCycleStart = 0; state.watchedAdIds = []; saveState();
+            }
+        }
+
+        function refillDemo() {
+            if (state.demoBalance < 1) {
+                state.demoBalance = 10;
+                saveState();
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            checkAdCycle();
+            document.getElementById('balance').innerText = state.balance.toFixed(2);
+            document.getElementById('demo-balance').innerText = state.demoBalance.toFixed(2);
+            document.getElementById('refill-box').style.display = state.demoBalance < 1 ? 'block' : 'none';
+            document.getElementById('ads-count').innerText = state.watchedAdIds.length;
+
+            if (state.adCycleStart > 0) {
+                const rem = Math.max(0, 86400000 - (Date.now() - state.adCycleStart));
+                const hrs = Math.floor(rem / 3600000);
+                const mins = Math.floor((rem % 3600000) / 60000);
+                document.getElementById('ads-reset-timer').innerText = `${hrs}h ${mins}m`;
+            } else {
+                document.getElementById('ads-reset-timer').innerText = "24h";
+            }
+
+            const hList = document.getElementById('hammers-list');
+            hList.innerHTML = '';
+            state.hammers.forEach(h => {
+                const cost = Math.floor(h.cost * Math.pow(1.6, h.level));
+                hList.innerHTML += `
+                    <div class="card-item">
+                        <div>
+                            <h4>${currentLang === 'ar' ? h.nameAr : h.nameEn} (Lv.${h.level})</h4>
+                            <p style="font-size:0.78rem; color:var(--text-muted);">${currentLang === 'ar' ? h.descAr : h.descEn}</p>
+                        </div>
+                        <button class="btn-primary" style="padding:8px 12px; font-size:0.8rem;" ${state.balance >= cost ? '' : 'disabled'} onclick="buyHammer(${h.id})">${cost} NGM</button>
+                    </div>`;
+            });
+
+            const grid = document.getElementById('ads-grid');
+            grid.innerHTML = '';
+            ADS_LIST_50.forEach(ad => {
+                const isWatched = state.watchedAdIds.includes(ad.id);
+                const limitReached = state.watchedAdIds.length >= 3;
+                let btnText = currentLang === 'ar' ? '▶ شاهد (30ث)' : '▶ Watch (30s)';
+                if (isWatched) btnText = currentLang === 'ar' ? '✅ مكرر (0 NGM)' : '✅ Watched (0)';
+                else if (limitReached) btnText = currentLang === 'ar' ? '⏳ اكتمل (3/3)' : '⏳ Limit (3/3)';
+
+                grid.innerHTML += `
+                    <div class="ad-slot ${isWatched ? 'watched' : ''}">
+                        <div style="font-size:0.8rem; font-weight:bold; color:var(--primary);">${currentLang === 'ar' ? `إعلان #${ad.num}` : `Ad #${ad.num}`}</div>
+                        <div style="font-size:0.7rem; color:var(--text-muted);">${isWatched ? (currentLang === 'ar' ? 'تمت المشاهدة' : 'Completed') : '+1.00 NGM'}</div>
+                        <button class="btn-primary" style="padding:6px; font-size:0.74rem;" ${limitReached && !isWatched ? 'disabled' : ''} onclick="openAd('${ad.id}')">${btnText}</button>
+                    </div>`;
+            });
+        }
+
+        function selectStake(val, btn) {
+            if (isPlaying) return;
+            currentStake = val;
+            document.querySelectorAll('.stake-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        }
+
+        function startMatch() {
+            if (currentStake === 'demo') {
+                if (state.demoBalance < 1) {
+                    state.demoBalance = 10;
+                    alert(currentLang === 'ar' ? '🔄 تم تجديد 10 عملات وهمية مجاناً للتدريب!' : '🔄 10 Free DEMO coins refilled!');
+                }
+                state.demoBalance -= 1;
+            } else {
+                if (state.balance < currentStake) {
+                    alert(currentLang === 'ar' ? '❌ رصيد العملات الحقيقية غير كافٍ! شاهد الإعلانات أو اشترك في القناة لجمع NGM.' : '❌ Insufficient real NGM! Watch ads or join channel first.');
+                    return;
+                }
+                state.balance -= currentStake;
+            }
+            saveState(); updateUI();
+
+            isPlaying = true; myScore = 0; oppScore = 0; timeLeft = 20;
+            document.getElementById('my-score').innerText = '0';
+            document.getElementById('opp-score').innerText = '0';
+            document.getElementById('time-left').innerText = '20';
+            document.getElementById('arena-overlay').style.display = 'none';
+
+            spawnTimer = setInterval(spawnStar, 380);
+            oppTimer = setInterval(() => {
+                if (!isPlaying) return;
+                const boost = currentStake === 'demo' ? 14 : 20;
+                oppScore += Math.floor(Math.random() * boost) + 8;
+                document.getElementById('opp-score').innerText = oppScore;
+            }, 950);
+
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('time-left').innerText = timeLeft;
+                if (timeLeft <= 0) endMatch(false);
+            }, 1000);
+        }
+
+        function spawnStar() {
+            if (!isPlaying) return;
+            const arena = document.getElementById('arena-box');
+            const el = document.createElement('div');
+            const r = Math.random();
+            let type = 'gold', symbol = '⭐', pts = 10 + (state.hammers[0].level * 5);
+
+            if (r > 0.78) { type = 'blue'; symbol = '💎'; pts = 25 + (state.hammers[1].level * 10); }
+            else if (r < 0.36) { type = 'trap'; symbol = Math.random() > 0.5 ? '✴️' : '🌟'; pts = 0; }
+
+            el.className = `star-item star-${type}`;
+            el.innerText = symbol;
+            el.style.left = Math.floor(Math.random() * (arena.clientWidth - 65) + 5) + 'px';
+            el.style.top = '45px';
+            arena.appendChild(el);
+
+            let pos = 45;
+            const speed = currentStake === 'demo' ? 5.2 : 6.8;
+            const fall = setInterval(() => {
+                if (!isPlaying) { clearInterval(fall); el.remove(); return; }
+                pos += speed;
+                el.style.top = pos + 'px';
+                if (pos > 295) { clearInterval(fall); el.remove(); }
+            }, 22);
+
+            el.addEventListener('pointerdown', (e) => {
+                e.stopPropagation();
+                if (!isPlaying) return;
+                clearInterval(fall);
+                el.remove();
+
+                if (type === 'trap') {
+                    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+                    endMatch(true);
+                    return;
+                }
+
+                myScore += pts;
+                document.getElementById('my-score').innerText = myScore;
+                if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+
+                const pop = document.createElement('div');
+                pop.className = 'float-score';
+                pop.style.color = type === 'blue' ? '#00d4ff' : '#f3ba2f';
+                pop.innerText = `+${pts}`;
+                pop.style.left = el.style.left; pop.style.top = el.style.top;
+                arena.appendChild(pop);
+                setTimeout(() => pop.remove(), 600);
+            });
+        }
+
+        function endMatch(instantTrapLoss) {
+            isPlaying = false;
+            clearInterval(gameTimer); clearInterval(spawnTimer); clearInterval(oppTimer);
+            document.querySelectorAll('.star-item').forEach(c => c.remove());
+
+            if (currentStake !== 'demo') state.matches++;
+            let msg = "";
+
+            if (instantTrapLoss) {
+                msg = currentLang === 'ar'
+                    ? `💥 خسارة فورية! لمست شكلاً خادعاً (✴️ أو 🌟) وخسرت الجولة!`
+                    : `💥 Instant Loss! You touched a decoy shape (✴️ or 🌟)!`;
+            } else if (myScore > oppScore) {
+                if (currentStake === 'demo') {
+                    state.demoBalance += 2.00;
+                    msg = currentLang === 'ar'
+                        ? `🎉 فزت في التدريب! +2.00 DEMO (عملات وهمية للتدريب فقط)`
+                        : `🎉 Demo Win! +2.00 DEMO (Virtual training coins only)`;
+                } else {
+                    const totalPot = currentStake * 2;
+                    const winnerShare = totalPot * 0.95;
+                    state.balance += winnerShare;
+                    msg = currentLang === 'ar'
+                        ? `🏆 مبروك الفوز! ربحت +${winnerShare.toFixed(2)} NGM (95% من الجولة)`
+                        : `🏆 You Won! +${winnerShare.toFixed(2)} NGM (95% of match pot)`;
+                }
+            } else {
+                msg = currentLang === 'ar'
+                    ? `😔 خسرت الجولة (${myScore} مقابل ${oppScore})! حاول مرة أخرى.`
+                    : `😔 You Lost (${myScore} vs ${oppScore})! Try again.`;
+            }
+
+            saveState(); updateUI();
+            const overlay = document.getElementById('arena-overlay');
+            overlay.innerHTML = `
+                <h3 style="margin-bottom:8px;">${msg}</h3>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">${currentLang === 'ar' ? `النتيجة: أنت ${myScore} - الخصم ${oppScore}` : `Score: You ${myScore} - Rival ${oppScore}`}</p>
+                <button class="btn-primary" onclick="startMatch()">${i18n[currentLang].startBtn}</button>
+            `;
+            overlay.style.display = 'flex';
+        }
+
+        function openAd(adId) {
+            checkAdCycle();
+            if (state.watchedAdIds.includes(adId)) {
+                alert(currentLang === 'ar'
+                    ? '⚠️ هذا الإعلان مكرر! لقد شاهدته بالفعل في هذه الدورة (0 NGM). اختر إعلاناً مختلفاً.'
+                    : '⚠️ Duplicate Ad! You already watched this ad in this 24h cycle (0 NGM). Pick a different ad.');
+                return;
+            }
+            if (state.watchedAdIds.length >= 3) {
+                alert(currentLang === 'ar' ? '⏳ لقد أكملت الحد الأقصى (3 إعلانات مختلفة كل 24 ساعة).' : '⏳ You reached the 3 different ads limit for 24h.');
+                return;
+            }
+
+            const adObj = ADS_LIST_50.find(a => a.id === adId);
+            if (adObj.blockId && window.Adsgram) {
+                const AdController = window.Adsgram.init({ blockId: adObj.blockId });
+                AdController.show().then(() => rewardAd(adId)).catch(() => alert('Ad skipped'));
+                return;
+            }
+
+            document.getElementById('modal-ad-title').innerText = currentLang === 'ar' ? `إعلان #${adObj.num}` : `Ad #${adObj.num}`;
+            document.getElementById('modal-ad-banner').innerText = currentLang === 'ar' ? adObj.bannerAr : adObj.bannerEn;
+            document.getElementById('modal-ad-link').href = adObj.url;
+            document.getElementById('ad-modal').style.display = 'flex';
+
+            let sec = 30;
+            document.getElementById('ad-countdown').innerText = sec;
+            adInterval = setInterval(() => {
+                sec--;
+                document.getElementById('ad-countdown').innerText = sec;
+                if (sec <= 0) {
+                    clearInterval(adInterval);
+                    document.getElementById('ad-modal').style.display = 'none';
+                    rewardAd(adId);
+                }
+            }, 1000);
+        }
+
+        function cancelAd() {
+            clearInterval(adInterval);
+            document.getElementById('ad-modal').style.display = 'none';
+        }
+
+        function rewardAd(adId) {
+            if (state.watchedAdIds.length === 0) state.adCycleStart = Date.now();
+            state.watchedAdIds.push(adId);
+            state.balance += 1.00;
+            saveState(); updateUI();
+            alert(currentLang === 'ar' ? '✅ تم إكمال 30 ثانية بنجاح! أُضيف +1.00 NGM لرصيدك.' : '✅ 30s completed! +1.00 NGM added to your balance.');
+        }
+
+        function buyHammer(id) {
+            const h = state.hammers.find(x => x.id === id);
+            const cost = Math.floor(h.cost * Math.pow(1.6, h.level));
+            if (state.balance >= cost) {
+                state.balance -= cost; h.level++;
+                saveState(); updateUI();
+            }
+        }
+
+        function claimTgTask() {
+            if (state.tgJoined) return;
+            window.open('https://t.me/ngmcoin', '_blank');
+            state.tgJoined = true;
+            state.balance += 2.00;
+            document.getElementById('btn-tg-task').disabled = true;
+            document.getElementById('btn-tg-task').innerText = "✅";
+            saveState(); updateUI();
+        }
+
+        function switchTab(tab, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            if (btn) {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                btn.classList.add('active');
+            }
+        }
+
+        function toggleLang() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('btn-lang').innerText = i18n[currentLang].langBtn;
+            document.getElementById('btn-guide-top').innerText = i18n[currentLang].guideTop;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[currentLang][key]) el.innerHTML = i18n[currentLang][key];
+            });
+            document.getElementById('guide-body').innerHTML = i18n[currentLang].guideHtml;
+            updateUI();
+        }
+
+        function shareRef() {
+            const link = document.getElementById('ref-link').value;
+            const txt = encodeURIComponent(currentLang === 'ar' ? "⚔️ تحدّاني في لعبة Speed NGMCOIN واربح عملات NGM!" : "⚔️ Challenge me in Speed NGMCOIN and win NGM tokens!");
+            window.open(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${txt}`, '_blank');
+        }
+
+        function copyRef() {
+            navigator.clipboard.writeText(document.getElementById('ref-link').value);
+            alert(currentLang === 'ar' ? '✅ تم نسخ الرابط!' : '✅ Link copied!');
+        }
+
+        function saveWallet() {
+            const w = document.getElementById('wallet-input').value.trim();
+            if (w.startsWith('0x') && w.length === 42) {
+                state.wallet = w; saveState();
+                document.getElementById('wallet-msg').style.display = 'block';
+            } else {
+                alert(currentLang === 'ar' ? '❌ أدخل عنوان محفظة BEP-20 صحيح يبدأ بـ 0x' : '❌ Enter a valid 0x BEP-20 wallet address');
+            }
+        }
+
+        document.getElementById('guide-body').innerHTML = i18n.ar.guideHtml;
+        updateUI();
+    </script>
+</body>
+</html>

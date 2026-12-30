@@ -791,41 +791,29 @@ function getRainPhase(elapsedSec) {
     }
 
     let currentAdId = null, adInterval = null;
-    function renderAds() {
+  
+function renderAds() {
       const list = document.getElementById("adsList"); list.innerHTML = ""; const lang = state.lang;
-      for (let i = 1; i <= 50; i++) {
-        const watched = state.watchedAds.includes(i);
-        const title = lang === "ar" ? `إعلان رقم #${i}` : (lang === "zh" ? `广告编号 #${i}` : `Ad #${i}`);
-        const sub = watched ? (lang === "ar" ? "تمت المشاهدة مسبقاً (0 NGM للمكرر)" : (lang === "zh" ? "已观看 (重复奖励为 0)" : "Already watched (0 NGM repeat)")) : (lang === "ar" ? "إعلان فيديو برعاية • المكافأة: 1.00 NGM" : (lang === "zh" ? "赞助视频广告 • 奖励: 1.00 NGM" : "Sponsored video ad • Reward: 1.00 NGM"));
-        const btnTxt = watched ? (lang === "ar" ? "مشاهد ✓" : (lang === "zh" ? "已观看 ✓" : "Watched ✓")) : "NGM 1.00+";
-        const row = document.createElement("div"); row.className = "list-item";
-        row.innerHTML = `<div class="item-info"><h4>${title}</h4><p>${sub}</p></div><button class="action-btn ${watched ? "done" : ""}" onclick="watchAd(${i})">${btnTxt}</button>`;
-        list.appendChild(row);
-      }
+      const done = state.watchedAds.length >= 30;
+      const title = lang === "ar" ? "شاهد إعلاناً لدعم اللعبة" : (lang === "zh" ? "观看广告支持游戏" : "Watch Ad to Support Game");
+      const sub = lang === "ar" ? `المكافأة: 0.10 NGM • المتبقي اليوم: ${30 - state.watchedAds.length}/30` : (lang === "zh" ? `奖励: 0.10 NGM • 今日剩余: ${30 - state.watchedAds.length}/30` : `Reward: 0.10 NGM • Left today: ${30 - state.watchedAds.length}/30`);
+      const btnTxt = done ? (lang === "ar" ? "اكتمل اليوم ✓" : (lang === "zh" ? "今日已完成 ✓" : "Done Today ✓")) : "+0.10 NGM";
+      const row = document.createElement("div"); row.className = "list-item";
+      row.innerHTML = `<div class="item-info"><h4>${title}</h4><p>${sub}</p></div><button class="action-btn ${done ? "done" : ""}" onclick="watchAd(${state.watchedAds.length + 1})">${btnTxt}</button>`;
+      list.appendChild(row);
     }
 
     function watchAd(adId) {
       const lang = state.lang;
-      if (state.watchedAds.includes(adId)) return showToast(lang === "ar" ? "⚠️ إعلان مكرر (0.00 NGM)" : (lang === "zh" ? "⚠️ 重复广告 (0.00 NGM)" : "⚠️ Repeated ad (0.00 NGM)"));
-      if (state.watchedAds.length >= 3) return showToast(lang === "ar" ? "⏳ الحد الأقصى 3 إعلانات كل 24 ساعة" : (lang === "zh" ? "⏳ 每24小时最多3个广告" : "⏳ Max 3 ads per 24h"));
-      currentAdId = adId;
+      if (state.watchedAds.length >= 30) return showToast(lang === "ar" ? "⏳ الحد الأقصى 30 إعلان كل 24 ساعة" : (lang === "zh" ? "⏳ 每24小时最多30个广告" : "⏳ Max 30 ads per 24h"));
       if (AdController) AdController.show().then((res) => { if (res && res.done) creditAdReward(adId); }).catch(() => showToast(lang === "ar" ? "⏳ لا يوجد إعلان متاح حالياً" : "⏳ No ads available right now"));
       else showToast(lang === "ar" ? "⏳ لا يوجد إعلان متاح حالياً" : "⏳ No ads available right now");
-      
     }
 
-    function openFallbackAdModal() {
-      const t = I18N[state.lang] || I18N.ar, modal = document.getElementById("adModal"), cd = document.getElementById("adCountdown"), btn = document.getElementById("adClaimBtn");
-      let sec = 30; cd.innerText = sec + "s"; btn.disabled = true; btn.innerText = t.adWaitBtn; modal.classList.add("open");
-      clearInterval(adInterval);
-      adInterval = setInterval(() => { sec--; cd.innerText = sec + "s"; if (sec <= 0) { clearInterval(adInterval); btn.disabled = false; btn.innerText = t.adClaimNow; } }, 1000);
-    }
-
-    function finishAd() { if (currentAdId) creditAdReward(currentAdId); document.getElementById("adModal").classList.remove("open"); currentAdId = null; }
     function creditAdReward(adId) {
-      if (state.watchedAds.includes(adId) || state.watchedAds.length >= 3) return;
-      state.watchedAds.push(adId); state.realBal += 1.00; state.pool = Math.max(0, state.pool - 1);
-      saveState(false); renderAds(); showToast("🎉 +1.00 NGM");
+      if (state.watchedAds.length >= 30) return;
+      state.watchedAds.push(adId); state.realBal = Number((state.realBal + 0.10).toFixed(2)); state.pool = Math.max(0, state.pool - 0.10);
+      saveState(false); showToast("🎉 +0.10 NGM");
     }
 
     function copyRef() {

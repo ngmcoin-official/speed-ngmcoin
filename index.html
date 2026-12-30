@@ -255,7 +255,7 @@
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     
 if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } document.addEventListener("touchmove", function(e) { if (matchActive || towerActive) e.preventDefault(); }, { passive: false });
-    const ADSGRAM_BLOCK_ID = "68743";
+    const ADSGRAM_BLOCK_ID = "68995";
     let AdController = null;
     if (window.Adsgram) {
       try { AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID }); } catch (e) {}

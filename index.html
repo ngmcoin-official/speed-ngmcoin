@@ -477,7 +477,8 @@ if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerti
     }
 
     function refillDemo() {
-      state.demoBal += 10;
+      if (state.demoBal >= 1) return showToast(state.lang === "ar" ? "⚠️ استخدم رصيدك الحالي أولاً!" : (state.lang === "zh" ? "⚠️ 请先用完当前余额！" : "⚠️ Use your current DEMO first!"));
+      state.demoBal = 10.00;
       saveState(false);
       showToast(state.lang === "ar" ? "✅ تمت إضافة +10.00 DEMO" : (state.lang === "zh" ? "✅ 已补充 +10.00 DEMO" : "✅ Added +10.00 DEMO"));
     }

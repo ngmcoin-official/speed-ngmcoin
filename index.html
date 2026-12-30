@@ -451,6 +451,7 @@ if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerti
       });
       document.getElementById("towerTitleTxt").innerText = t.towerTitle;
       document.getElementById("towerWarnTxt").innerText = t.tWarn;
+      const wBtn = document.getElementById("autoConnectBtn"); if (wBtn) { const a = state.wallet; wBtn.innerText = a && a.startsWith("0x") ? (state.lang === "ar" ? "✅ متصل: " : (state.lang === "zh" ? "✅ 已连接: " : "✅ Connected: ")) + a.slice(0, 6) + "..." + a.slice(-4) : (state.lang === "ar" ? "🔗 ربط المحفظة تلقائياً (BEP-20)" : (state.lang === "zh" ? "🔗 自动连接钱包 (BEP-20)" : "🔗 Auto Connect Wallet (BEP-20)")); }
     }
 
     function updateUI() {

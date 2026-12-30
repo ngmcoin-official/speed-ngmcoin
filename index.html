@@ -482,18 +482,15 @@ if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerti
       saveState(false);
       showToast(state.lang === "ar" ? "✅ تمت إضافة +10.00 DEMO" : (state.lang === "zh" ? "✅ 已补充 +10.00 DEMO" : "✅ Added +10.00 DEMO"));
     }
-
-    function getRainPhase(elapsedSec) {
-      if (elapsedSec < 5) {
-        return { spawnMs: 360, fallSpeedPxPerSec: 270, label: state.lang === "ar" ? "⚡ السرعة: متوازنة (1/4)" : (state.lang === "zh" ? "⚡ 速度: 均衡 (1/4)" : "⚡ Speed: Balanced (1/4)") };
-      } else if (elapsedSec < 10) {
-        return { spawnMs: 250, fallSpeedPxPerSec: 385, label: state.lang === "ar" ? "⚡ السرعة: سريعة (2/4)" : (state.lang === "zh" ? "⚡ 速度: 快速 (2/4)" : "⚡ Speed: Fast (2/4)") };
-      } else if (elapsedSec < 15) {
-        return { spawnMs: 175, fallSpeedPxPerSec: 510, label: state.lang === "ar" ? "🔥 السرعة: سريعة جداً (3/4)" : (state.lang === "zh" ? "🔥 速度: 极速 (3/4)" : "🔥 Speed: Very Fast (3/4)") };
+function getRainPhase(elapsedSec) {
+      const t = I18N[state.lang] || I18N.ar;
+      if (elapsedSec < 10) {
+        return { spawnMs: 360, fallSpeedPxPerSec: 270, label: t.speedNormal };
       } else {
-        return { spawnMs: 170, fallSpeedPxPerSec: 525, label: state.lang === "ar" ? "🔥 السرعة: سريعة جداً (4/4)" : (state.lang === "zh" ? "🔥 速度: 极速 (4/4)" : "🔥 Speed: Very Fast (4/4)") };
+        return { spawnMs: 250, fallSpeedPxPerSec: 385, label: t.speedFast };
       }
-    }
+}
+    
   let activeRainDrops = [], rainAnimId = null, lastFrameTime = 0;
 
     function startRainLoop() {

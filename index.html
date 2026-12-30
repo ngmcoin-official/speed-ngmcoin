@@ -976,3 +976,125 @@ const NGM_CONTRACT = "0x11E0696dDDD63076C399c3DD8C4975149E58CF2a";
           </script>
 </body>
 </html>
+<script>
+(function() {
+    const H24_MS = 86400 * 1000;
+    const TEXTS = {
+        ar: {
+            tWarn: "🔒 ممنوع العودة للطوابق السابقة؛ الخروج لا يعيدك للطابق الأول، لكن فقدان عملات NGM الأصلية يعيدك للطابق 1!",
+            h1Desc: "تمنحك 12 نقطة للنجمة و 30 للبلورة في كل ضربة لمدة 24 ساعة",
+            h2Desc: "تمنحك 15 نقطة للنجمة و 37 للبلورة لمضاعفة فرص الفوز لمدة 24 ساعة",
+            adRule: "أول 30 إعلاناً يومياً تمنحك 0.10 NGM لكل إعلان، وبعدها يمكنك الاستمرار بالمشاهدة مجاناً بدون مكافأة.",
+            freeAdBtn: "📺 مشاهدة مجانية (بدون مكافأة)",
+            towerReset: "⚠️ نفدت عملات NGM الأصلية! تم إعادتك إلى الطابق 1 في البرج اللانهائي.",
+            hammerWait: "⏳ المطرقة مفعلة بالفعل! انتظر انتهاء الـ 24 ساعة للشراء مرة أخرى."
+        },
+        en: {
+            tWarn: "🔒 No returning to previous floors; exiting will NOT reset you, but losing all original NGM resets you to Floor 1!",
+            h1Desc: "Grants 12 pts per star & 30 per crystal per hit for 24 hours",
+            h2Desc: "Grants 15 pts per star & 37 per crystal to double winning chances for 24 hours",
+            adRule: "First 30 ads daily earn 0.10 NGM each; afterwards you can keep watching for free with no reward.",
+            freeAdBtn: "📺 Watch Free (No Reward)",
+            towerReset: "⚠️ You ran out of original NGM coins! Reset to Floor 1 in the Endless Tower.",
+            hammerWait: "⏳ Hammer is already active! Wait for the 24 hours to end before buying again."
+        },
+        zh: {
+            tWarn: "🔒 禁止返回上一层；退出不会重置层数，但耗尽原始 NGM 代币将重置回第 1 层！",
+            h1Desc: "每次击打星星获得12分，水晶获得30分，有效期24小时",
+            h2Desc: "每次击打星星获得15分，水晶获得37分，双倍获胜机会，有效期24小时",
+            adRule: "每日前30个广告每个可获得 0.10 NGM，之后您可以继续免费观看（无代币奖励）。",
+            freeAdBtn: "📺 免费观看（无奖励）",
+            towerReset: "⚠️ 您的原始 NGM 代币已耗尽！您已在无尽之塔中被重置回第 1 层。",
+            hammerWait: "⏳ 锤子已激活！请等待24小时结束后再次购买。"
+        }
+    };
+
+    function getLang() {
+        const l = document.documentElement.lang || localStorage.getItem('lang') || 'ar';
+        return TEXTS[l] ? l : 'ar';
+    }
+
+    function fmtTime(sec) {
+        const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+        const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${h}:${m}:${s}`;
+    }
+
+    // 1. تحديث النصوص والعدادات كل ثانية (المطارق 24 ساعة + الإعلانات المجانية + البرج)
+    setInterval(() => {
+        const t = TEXTS[getLang()];
+        const now = Date.now();
+
+        // تحديث نصوص الشرح باللغات الثلاث
+        const mapIds = { tWarn: t.tWarn, h1Desc: t.h1Desc, h2Desc: t.h2Desc, adsRule: t.adRule };
+        for (const [id, val] of Object.entries(mapIds)) {
+            const el = document.getElementById(id);
+            if (el && el.innerText !== val) el.innerText = val;
+        }
+
+        // تحديث أزرار المطارق (قفل 24 ساعة بعد الشراء)
+        [['h1', '5 NGM'], ['h2', '15 NGM']].forEach(([key, label]) => {
+            const exp = parseInt(localStorage.getItem(`ngm_exp_${key}`)) || 0;
+            const left = Math.ceil((exp - now) / 1000);
+            document.querySelectorAll('button').forEach(btn => {
+                if (btn.dataset.hammerKey === key || btn.innerText.trim() === label) {
+                    btn.dataset.hammerKey = key;
+                    if (left > 0) {
+                        btn.innerText = `⏳ ${fmtTime(left)}`;
+                        btn.disabled = true;
+                    } else if (btn.disabled) {
+                        btn.innerText = label;
+                        btn.disabled = false;
+                    }
+                }
+            });
+        });
+
+        // 2. فحص الرصيد الأصلي للبرج اللانهائي (العودة للمستوى 1 عند النفاد)
+        const realBalEl = document.getElementById('realBal');
+        const realBal = realBalEl ? parseFloat(realBalEl.innerText) : 0;
+        const savedFloor = parseInt(localStorage.getItem('towerFloor') || localStorage.getItem('ngm_tower_floor') || '1');
+        if (realBal <= 0 && savedFloor > 1) {
+            localStorage.setItem('towerFloor', '1');
+            localStorage.setItem('ngm_tower_floor', '1');
+            document.querySelectorAll('[id*="Floor"], [id*="floor"]').forEach(el => {
+                if (/^\d+$/.test(el.innerText.trim())) el.innerText = '1';
+            });
+            alert(t.towerReset);
+        }
+
+        // 3. إتاحة المشاهدة المجانية بعد انتهاء الـ 30 إعلاناً المدفوعة
+        const adsCount = parseInt(localStorage.getItem('adsWatched') || localStorage.getItem('ngm_ads_count') || '0');
+        if (adsCount >= 30) {
+            document.querySelectorAll('button').forEach(btn => {
+                if (btn.id && btn.id.toLowerCase().includes('ad') && btn.disabled) {
+                    btn.disabled = false;
+                    btn.innerText = t.freeAdBtn;
+                    btn.dataset.freeMode = 'true';
+                }
+            });
+        }
+    }, 1000);
+
+    // تسجيل وقت انتهاء المطرقة 24 ساعة عند النقر على زر الشراء
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const key = btn.dataset.hammerKey;
+        if (key) {
+            const exp = parseInt(localStorage.getItem(`ngm_exp_${key}`)) || 0;
+            if (Date.now() < exp) {
+                e.stopImmediatePropagation();
+                alert(TEXTS[getLang()].hammerWait);
+                return;
+            }
+            const realBal = parseFloat(document.getElementById('realBal')?.innerText || '0');
+            const cost = key === 'h1' ? 5 : 15;
+            if (realBal >= cost) {
+                localStorage.setItem(`ngm_exp_${key}`, Date.now() + H24_MS);
+            }
+        }
+    }, true);
+})();
+</script>

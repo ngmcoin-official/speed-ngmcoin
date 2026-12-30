@@ -4,233 +4,82 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Speed NGMCOIN - Crystal PvP Arena</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+  <script src="https://telegram.org"></script>
+  <script src="https://adsgram.ai"></script>
   <style>
-    :root {
-      --bg: #080d1a;
-      --card: #11192e;
-      --card2: #17233f;
-      --gold: #f5b942;
-      --gold-dark: #c98b18;
-      --cyan: #22d3ee;
-      --green: #10b981;
-      --red: #ef4444;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(245, 185, 66, 0.22);
-    }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-    body {
-      background: radial-gradient(circle at top, #131f3b 0%, var(--bg) 65%);
-      color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 84px;
-      overflow-x: hidden;
-    }
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px;
-      background: rgba(17, 25, 46, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-    }
+    :root { --bg: #080d1a; --card: #11192e; --card2: #17233f; --gold: #f5b942; --gold-dark: #c98b18; --cyan: #22d3ee; --green: #10b981; --red: #ef4444; --text: #f8fafc; --muted: #94a3b8; --border: rgba(245, 185, 66, 0.24); }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body { background: radial-gradient(circle at top, #131f3b 0%, var(--bg) 65%); color: var(--text); min-height: 100vh; padding-bottom: 84px; overflow-x: hidden; }
+    .header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: rgba(17, 25, 46, 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
     .brand { display: flex; align-items: center; gap: 8px; }
-    .logo-badge {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; color: #080d1a; font-size: 14px;
-      box-shadow: 0 0 14px rgba(245, 185, 66, 0.4);
-    }
-    .brand-title { font-size: 15px; font-weight: 800; color: var(--gold); line-height: 1.1; }
-    .brand-sub { font-size: 10px; color: var(--muted); }
+    .logo-badge { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--gold), var(--gold-dark)); display: flex; align-items: center; justify-content: center; font-weight: 900; color: #080d1a; font-size: 13px; box-shadow: 0 0 14px rgba(245, 185, 66, 0.4); }
+    .brand-title { font-size: 15px; font-weight: 800; color: var(--gold); line-height: 1.15; }
+    .brand-sub { font-size: 10.5px; color: var(--muted); }
     .header-actions { display: flex; align-items: center; gap: 6px; }
-    .pill-btn {
-      background: var(--card2); border: 1px solid var(--border); color: var(--text);
-      padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .pill-btn:active { transform: scale(0.96); }
+    .pill-btn { background: var(--card2); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .container { padding: 12px 14px; max-width: 480px; margin: 0 auto; }
     .balances-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .bal-card {
-      background: linear-gradient(145deg, var(--card), var(--card2));
-      border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
-    }
-    .bal-card.demo { border-color: rgba(34, 211, 238, 0.35); }
-    .bal-label {
-      font-size: 11px; color: var(--muted); margin-bottom: 4px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
+    .bal-card { background: linear-gradient(145deg, var(--card), var(--card2)); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; }
+    .bal-card.demo { border-color: rgba(34, 211, 238, 0.38); }
+    .bal-label { font-size: 11px; color: var(--muted); margin-bottom: 5px; display: flex; align-items: center; justify-content: space-between; }
     .bal-val { font-size: 17px; font-weight: 800; color: var(--gold); }
     .bal-card.demo .bal-val { color: var(--cyan); }
-    .refill-mini {
-      background: rgba(34, 211, 238, 0.16); border: 1px solid var(--cyan);
-      color: var(--cyan); font-size: 10px; padding: 2px 6px; border-radius: 6px; cursor: pointer; font-weight: 700;
-    }
-    .pool-strip {
-      background: rgba(17, 25, 46, 0.85); border: 1px solid var(--border);
-      border-radius: 12px; padding: 8px 12px; display: flex; justify-content: space-between;
-      font-size: 11px; margin-bottom: 12px;
-    }
+    .refill-mini { background: rgba(34, 211, 238, 0.16); border: 1px solid var(--cyan); color: var(--cyan); font-size: 10px; padding: 2px 6px; border-radius: 6px; cursor: pointer; font-weight: 700; }
+    .pool-strip { background: rgba(17, 25, 46, 0.88); border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 12px; }
     .pool-strip span strong { color: var(--gold); }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; margin-bottom: 12px;
-    }
-    .section-title {
-      font-size: 14px; font-weight: 800; margin-bottom: 10px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+    .section-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
     .stake-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .stake-btn {
-      background: var(--card2); border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; transition: 0.15s;
-    }
-    .stake-btn.active {
-      border-color: var(--gold); background: rgba(245, 185, 66, 0.14);
-      box-shadow: 0 0 12px rgba(245, 185, 66, 0.2);
-    }
-    .stake-btn.demo-mode.active {
-      border-color: var(--cyan); background: rgba(34, 211, 238, 0.14);
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.2);
-    }
+    .stake-btn { background: var(--card2); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; }
+    .stake-btn.active { border-color: var(--gold); background: rgba(245, 185, 66, 0.14); }
+    .stake-btn.demo-mode.active { border-color: var(--cyan); background: rgba(34, 211, 238, 0.14); }
     .stake-amount { font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
     .stake-win { font-size: 10px; color: var(--green); font-weight: 700; }
-    .rules-bar {
-      background: rgba(8, 13, 26, 0.75); border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 10px; padding: 8px 10px; font-size: 11px;
-      display: flex; justify-content: space-around; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;
-    }
-    .arena-box {
-      position: relative; width: 100%; height: 315px;
-      background: radial-gradient(circle at center, #142244 0%, #070b16 100%);
-      border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 12px;
-    }
-    .hud {
-      position: absolute; top: 8px; left: 8px; right: 8px;
-      display: flex; justify-content: space-between; z-index: 10; pointer-events: none;
-    }
-    .hud-pill {
-      background: rgba(8, 13, 26, 0.88); border: 1px solid var(--border);
-      padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 800;
-    }
-    .speed-badge {
-      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
-      background: rgba(8, 13, 26, 0.85); border: 1px solid rgba(255,255,255,0.14);
-      padding: 3px 10px; border-radius: 12px; font-size: 10px; color: var(--cyan);
-      z-index: 10; pointer-events: none; white-space: nowrap;
-    }
-    .target-item {
-      position: absolute; width: 50px; height: 50px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 26px; cursor: pointer; touch-action: manipulation;
-    }
-    .target-good-star {
-      background: radial-gradient(circle, rgba(245,185,66,0.34), rgba(245,185,66,0.06));
-      border: 2px solid var(--gold); box-shadow: 0 0 12px rgba(245,185,66,0.45);
-    }
-    .target-good-gem {
-      background: radial-gradient(circle, rgba(34,211,238,0.36), rgba(34,211,238,0.08));
-      border: 2px solid var(--cyan); box-shadow: 0 0 14px rgba(34,211,238,0.5);
-    }
-    .target-trap {
-      background: radial-gradient(circle, rgba(239,68,68,0.3), rgba(239,68,68,0.06));
-      border: 2px dashed var(--red); box-shadow: 0 0 10px rgba(239,68,68,0.35);
-    }
-    .float-pts {
-      position: absolute; font-size: 14px; font-weight: 900; color: #fde047;
-      pointer-events: none; z-index: 15; animation: floatUp 0.65s ease-out forwards;
-    }
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translateY(0) scale(1); }
-      100% { opacity: 0; transform: translateY(-32px) scale(1.2); }
-    }
-    .arena-overlay {
-      position: absolute; inset: 0; background: rgba(8, 13, 26, 0.9);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 18px; text-align: center; z-index: 20;
-    }
-    .primary-btn {
-      width: 100%; padding: 13px; border: none; border-radius: 12px;
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      color: #080d1a; font-size: 15px; font-weight: 900; cursor: pointer;
-      box-shadow: 0 4px 16px rgba(245, 185, 66, 0.35);
-    }
+    .rules-bar { background: rgba(8, 13, 26, 0.78); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 8px 10px; font-size: 11px; display: flex; justify-content: space-around; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
+    .arena-box { position: relative; width: 100%; height: 345px; background: radial-gradient(circle at center, #142244 0%, #070b16 100%); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+    .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; z-index: 10; pointer-events: none; }
+    .hud-pill { background: rgba(8, 13, 26, 0.88); border: 1px solid var(--border); padding: 4px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 800; }
+    .speed-badge { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); background: rgba(8, 13, 26, 0.88); border: 1px solid rgba(255,255,255,0.14); padding: 4px 12px; border-radius: 12px; font-size: 10.5px; color: var(--cyan); z-index: 10; pointer-events: none; white-space: nowrap; }
+    .rain-item { position: absolute; top: -66px; width: 62px; height: 62px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; cursor: pointer; touch-action: manipulation; will-change: transform; }
+    .target-good-star { background: radial-gradient(circle, rgba(245,185,66,0.34), rgba(245,185,66,0.06)); border: 2px solid var(--gold); box-shadow: 0 0 13px rgba(245,185,66,0.48); }
+    .target-good-gem { background: radial-gradient(circle, rgba(34,211,238,0.36), rgba(34,211,238,0.08)); border: 2px solid var(--cyan); box-shadow: 0 0 14px rgba(34,211,238,0.52); }
+    .target-trap-gold { background: radial-gradient(circle, rgba(245,185,66,0.32), rgba(245,185,66,0.06)); border: 2px solid #eab308; box-shadow: 0 0 13px rgba(245,185,66,0.46); }
+    .target-trap-cyan { background: radial-gradient(circle, rgba(34,211,238,0.33), rgba(34,211,238,0.07)); border: 2px solid #06b6d4; box-shadow: 0 0 13px rgba(34,211,238,0.48); }
+    .float-pts { position: absolute; font-size: 15px; font-weight: 900; color: #fde047; pointer-events: none; z-index: 15; animation: floatUp 0.6s ease-out forwards; }
+    @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-32px) scale(1.2); } }
+    .arena-overlay { position: absolute; inset: 0; background: rgba(8, 13, 26, 0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px; text-align: center; z-index: 20; }
+    .tower-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .tower-stat-box { background: var(--card2); border: 1px solid rgba(245, 185, 66, 0.18); border-radius: 12px; padding: 8px 6px; text-align: center; }
+    .tower-stat-lbl { font-size: 10px; color: var(--muted); margin-bottom: 3px; }
+    .tower-stat-val { font-size: 14px; font-weight: 900; color: var(--gold); }
+    .tower-note { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; font-size: 11px; padding: 8px 10px; border-radius: 10px; margin-top: 10px; line-height: 1.5; text-align: center; }
+    .primary-btn { width: 100%; padding: 13px; border: none; border-radius: 12px; background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: #080d1a; font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 16px rgba(245, 185, 66, 0.35); }
+    .primary-btn.green-btn { background: linear-gradient(135deg, var(--green), #059669); color: #fff; box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3); }
+    .primary-btn.cyan-btn { background: linear-gradient(135deg, #22d3ee, #0284c7); color: #080d1a; box-shadow: 0 4px 16px rgba(34, 211, 238, 0.28); margin-top: 10px; }
     .primary-btn:active { transform: scale(0.98); }
-    .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .list-item {
-      background: var(--card2); border: 1px solid rgba(255,255,255,0.07);
-      border-radius: 12px; padding: 11px 12px; display: flex;
-      align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px;
-    }
-    .item-info h4 { font-size: 13px; font-weight: 800; margin-bottom: 3px; }
-    .item-info p { font-size: 11px; color: var(--muted); }
-    .action-btn {
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      color: #080d1a; border: none; padding: 8px 12px; border-radius: 10px;
-      font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
-    }
-    .action-btn.done {
-      background: rgba(16, 185, 129, 0.2); color: var(--green); border: 1px solid var(--green);
-    }
-    .nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(11, 17, 33, 0.96); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border); display: grid;
-      grid-template-columns: repeat(5, 1fr); padding: 6px 4px; z-index: 50;
-    }
-    .nav-item {
-      background: none; border: none; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 10px; font-weight: 700; cursor: pointer; padding: 4px 0;
-    }
+    .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .list-item { background: var(--card2); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+    .item-info h4 { font-size: 13.5px; font-weight: 800; margin-bottom: 4px; }
+    .item-info p { font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .action-btn { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: #080d1a; border: none; padding: 9px 13px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .action-btn.done { background: rgba(16, 185, 129, 0.2); color: var(--green); border: 1px solid var(--green); }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(11, 17, 33, 0.96); backdrop-filter: blur(12px); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 2px; z-index: 50; }
+    .nav-item { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 9.5px; font-weight: 700; cursor: pointer; padding: 4px 0; }
     .nav-item.active { color: var(--gold); }
-    .nav-icon { font-size: 18px; }
+    .nav-icon { font-size: 17px; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
-    .modal {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.82);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
-    }
+    .modal { position: fixed; inset: 0; background: rgba(4, 8, 18, 0.85); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal.open { display: flex; }
-    .modal-box {
-      background: var(--card); border: 1px solid var(--gold); border-radius: 18px;
-      padding: 18px; max-width: 420px; width: 100%; max-height: 82vh; overflow-y: auto;
-    }
-    .modal-box h3 { color: var(--gold); margin-bottom: 10px; font-size: 16px; }
-    .modal-box ul {
-      padding-inline-start: 18px; font-size: 12.5px; line-height: 1.65;
-      color: #e2e8f0; margin-bottom: 14px;
-    }
-    .modal-box li { margin-bottom: 6px; }
-    .input-field {
-      width: 100%; background: var(--bg); border: 1px solid var(--border);
-      color: var(--text); padding: 11px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 10px;
-    }
-    .toast {
-      position: fixed; top: 66px; left: 50%; transform: translateX(-50%);
-      background: #1e293b; border: 1px solid var(--gold); color: #fff;
-      padding: 9px 16px; border-radius: 20px; font-size: 12px; font-weight: 700;
-      z-index: 120; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.5);
-      text-align: center; max-width: 90%;
-    }
+    .modal-box { background: #10182c; border: 1.5px solid var(--gold); border-radius: 20px; padding: 20px 18px; max-width: 420px; width: 100%; max-height: 85vh; overflow-y: auto; box-shadow: 0 12px 35px rgba(0,0,0,0.75); }
+    .modal-box h3 { color: var(--gold); margin-bottom: 14px; font-size: 16px; font-weight: 800; }
+    .modal-box ul { padding-inline-start: 18px; font-size: 13px; line-height: 1.7; color: #f1f5f9; margin-bottom: 18px; }
+    .modal-box li { margin-bottom: 10px; }
+    .input-field { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 11px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 10px; }
+    .toast { position: fixed; top: 66px; left: 50%; transform: translateX(-50%); background: #1e293b; border: 1px solid var(--gold); color: #fff; padding: 9px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; z-index: 120; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.5); text-align: center; max-width: 90%; }
   </style>
 </head>
 <body>
-
   <div id="toast" class="toast"></div>
 
   <header class="header">
@@ -238,11 +87,11 @@
       <div class="logo-badge">NGM</div>
       <div>
         <div class="brand-title">Speed NGMCOIN</div>
-        <div class="brand-sub" data-i18n="subTitle">حلبة البلورات التنافسية</div>
+        <div class="brand-sub" id="subTitle">حلبة البلورات التنافسية</div>
       </div>
     </div>
     <div class="header-actions">
-      <button class="pill-btn" onclick="openGuide()" data-i18n="guideBtn">📖 الشرح</button>
+      <button class="pill-btn" onclick="openGuide()" id="guideBtn">📖 الشرح</button>
       <button class="pill-btn" id="langBtn" onclick="toggleLang()">EN 🌐</button>
     </div>
   </header>
@@ -250,813 +99,743 @@
   <main class="container">
     <div class="balances-grid">
       <div class="bal-card">
-        <div class="bal-label">
-          <span data-i18n="realBalLabel">الرصيد الحقيقي</span>
-          <span>BEP-20</span>
-        </div>
+        <div class="bal-label"><span id="realBalLabel">الرصيد الحقيقي</span><span>BEP-20</span></div>
         <div class="bal-val"><span id="realBal">0.00</span> NGM</div>
       </div>
       <div class="bal-card demo">
-        <div class="bal-label">
-          <span data-i18n="demoBalLabel">تدريب مجاني (وهمي)</span>
-          <button class="refill-mini" onclick="refillDemo()" data-i18n="refillBtn">🔄 +10</button>
-        </div>
+        <div class="bal-label"><span id="demoBalLabel">تدريب مجاني (وهمي)</span><button class="refill-mini" onclick="refillDemo()">🔄 +10</button></div>
         <div class="bal-val"><span id="demoBal">10.00</span> DEMO</div>
       </div>
     </div>
 
     <div class="pool-strip">
-      <span><span data-i18n="poolLabel">صندوق التوزيع:</span> <strong id="poolVal">3,000,000</strong></span>
-      <span><span data-i18n="liqLabel">السيولة:</span> <strong>12,000,000</strong></span>
+      <span><span id="poolLabel">صندوق التوزيع:</span> <strong id="poolVal">3,000,000</strong></span>
+      <span><span id="liqLabel">السيولة:</span> <strong>12,000,000</strong></span>
     </div>
 
     <section id="tab-arena" class="tab-pane active">
       <div class="card">
-        <div class="section-title">
-          <span data-i18n="chooseMode">اختر وضع اللعب والتحدي</span>
-          <span style="font-size:11px; color:var(--green);" data-i18n="winShare">ربح الفائز: 95%</span>
-        </div>
+        <div class="section-title"><span id="chooseMode">اختر وضع اللعب والتحدي</span><span style="font-size:11px; color:var(--green);" id="winShare">ربح الفائز: 95%</span></div>
         <div class="stake-grid">
-          <div class="stake-btn demo-mode active" id="mode-demo" onclick="selectMode('demo')">
-            <div class="stake-amount" data-i18n="demoStake">تدريب 1 DEMO</div>
-            <div class="stake-win" style="color:var(--cyan)" data-i18n="demoWin">وهمي للتجربة</div>
-          </div>
-          <div class="stake-btn" id="mode-1" onclick="selectMode(1)">
-            <div class="stake-amount">1 NGM</div>
-            <div class="stake-win" data-i18n="win1">الفائز: 1.90 NGM</div>
-          </div>
-          <div class="stake-btn" id="mode-2" onclick="selectMode(2)">
-            <div class="stake-amount">2 NGM</div>
-            <div class="stake-win" data-i18n="win2">الفائز: 3.80 NGM</div>
-          </div>
+          <div class="stake-btn demo-mode active" id="mode-demo" onclick="selectMode('demo')"><div class="stake-amount" id="demoStake">تدريب 1 DEMO</div><div class="stake-win" style="color:var(--cyan)" id="demoWin">وهمي للتجربة</div></div>
+          <div class="stake-btn" id="mode-1" onclick="selectMode(1)"><div class="stake-amount">1 NGM</div><div class="stake-win" id="win1">الفائز: 1.90 NGM</div></div>
+          <div class="stake-btn" id="mode-2" onclick="selectMode(2)"><div class="stake-amount">2 NGM</div><div class="stake-win" id="win2">الفائز: 3.80 NGM</div></div>
         </div>
-
-        <div class="rules-bar">
-          <span>⭐ +10</span>
-          <span>💎 +25</span>
-          <span style="color:var(--red); font-weight:800;" data-i18n="trapRule">✴️ / 🌟 = خسارة فورية!</span>
-        </div>
-
+        <div class="rules-bar"><span>⭐ +10</span><span>💎 +25</span><span style="color:var(--red); font-weight:800;" id="trapRule">✴️ / 🌟 = خسارة فورية!</span></div>
         <div class="arena-box" id="arenaBox">
           <div class="hud">
-            <div class="hud-pill"><span data-i18n="youLbl">أنت:</span> <span id="myScore" style="color:var(--gold)">0</span></div>
+            <div class="hud-pill"><span id="youLbl">أنت:</span> <span id="myScore" style="color:var(--gold)">0</span></div>
             <div class="hud-pill">⏱ <span id="timeLeft">20</span>s</div>
-            <div class="hud-pill"><span data-i18n="oppLbl">الخصم:</span> <span id="oppScore" style="color:var(--cyan)">0</span></div>
+            <div class="hud-pill"><span id="oppLbl">الخصم:</span> <span id="oppScore" style="color:var(--cyan)">0</span></div>
           </div>
-          <div class="speed-badge" id="speedBadge" data-i18n="speedNormal">السرعة: متوازنة ← تصاعدية</div>
-
+          <div class="speed-badge" id="speedBadge">متوازنة ← سريعة ← سريعة جداً</div>
           <div class="arena-overlay" id="arenaOverlay">
-            <div style="font-size:32px; margin-bottom:8px;">💎⚔️⭐</div>
-            <h3 id="overlayTitle" style="font-size:16px; color:var(--gold); margin-bottom:6px;" data-i18n="readyTitle">جاهز لتحدي السرعة؟</h3>
-            <p id="overlayDesc" style="font-size:12px; color:var(--muted); margin-bottom:14px; line-height:1.5;" data-i18n="readyDesc">
-              تبدأ السرعة متوازنة أول 8 ثوانٍ ثم ترتفع تدريجياً! اجمع ⭐ و 💎 وتجنب الأشكال الخادعة ✴️ و 🌟 لأن لمسها يُنهي الجولة بالخسارة فوراً.
-            </p>
-            <button class="primary-btn" onclick="startMatch()" data-i18n="startBtn">ابدأ الجولة الآن</button>
+            <div style="font-size:32px; margin-bottom:8px;">⭐⚔️💎</div>
+            <h3 id="overlayTitle" style="font-size:16px; color:var(--gold); margin-bottom:6px;">جاهز لتحدي السرعة؟</h3>
+            <p id="overlayDesc" style="font-size:12px; color:var(--muted); margin-bottom:14px; line-height:1.5;">تبدأ السرعة متوازنة أول 5 ثوانٍ ثم ترتفع تدريجياً! اجمع ⭐ و 💎 وتجنب الأشكال الخادعة ✴️ و 🌟 لأن لمسها يُنهي الجولة بالخسارة فوراً.</p>
+            <button class="primary-btn" onclick="startMatch()" id="startBtn">ابدأ الجولة الآن</button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section id="tab-tower" class="tab-pane">
+      <div class="card">
+        <div class="section-title"><span id="towerTitleTxt">🏰 برج البلورات اللانهائي</span><span style="font-size:11px; color:var(--cyan);" id="towerTargetBadge">الهدف: 60 نقطة</span></div>
+        <div class="stake-grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="stake-btn demo-mode active" id="tower-mode-demo" onclick="selectTowerCurrency('demo')"><div class="stake-amount">DEMO</div><div class="stake-win" style="color:var(--cyan)" id="tDemoSub">تدريب مجاني</div></div>
+          <div class="stake-btn" id="tower-mode-real" onclick="selectTowerCurrency('real')"><div class="stake-amount">NGM</div><div class="stake-win" id="tRealSub">دخول الطابق 1: 1 NGM</div></div>
+        </div>
+        <div class="tower-stats">
+          <div class="tower-stat-box"><div class="tower-stat-lbl" id="tLblFloor">الطابق المحفوظ</div><div class="tower-stat-val" id="towerFloorVal">1</div></div>
+          <div class="tower-stat-box"><div class="tower-stat-lbl" id="tLblPending">ربح معلق</div><div class="tower-stat-val" style="color:var(--green)" id="towerPendingVal">0.00</div></div>
+          <div class="tower-stat-box"><div class="tower-stat-lbl" id="tLblNext">جائزة الطابق</div><div class="tower-stat-val" style="color:var(--cyan)" id="towerNextVal">+0.55</div></div>
+        </div>
+        <div class="rules-bar"><span>⭐ +10</span><span>💎 +25</span><span style="color:var(--red); font-weight:800;" id="towerTrapRule">✴️ / 🌟 = سقوط للطابق 1!</span></div>
+        <div class="arena-box" id="towerArenaBox">
+          <div class="hud">
+            <div class="hud-pill"><span id="tPtsLbl">النقاط:</span> <span id="towerPts" style="color:var(--gold)">0</span>/<span id="towerGoal">60</span></div>
+            <div class="hud-pill">⏱ <span id="towerTime">20</span>s</div>
+            <div class="hud-pill">🏰 <span id="towerHudFloor" style="color:var(--cyan)">1</span></div>
+          </div>
+          <div class="speed-badge" id="towerSpeedBadge">متوازنة ← سريعة ← سريعة جداً</div>
+          <div class="arena-overlay" id="towerOverlay">
+            <div style="font-size:32px; margin-bottom:8px;">🏰💎⭐</div>
+            <h3 id="towerOvTitle" style="font-size:16px; color:var(--gold); margin-bottom:6px;">تحدي الطابق 1</h3>
+            <p id="towerOvDesc" style="font-size:12px; color:var(--muted); margin-bottom:14px; line-height:1.5;">اجمع ⭐ و 💎 المتساقطة خلال 20 ثانية للصعود وحفظ طابقك. لمس ✴️ أو 🌟 يعيدك للطابق 1!</p>
+            <button class="primary-btn" onclick="startTowerFloor()" id="towerStartBtn">ابدأ تسلق الطابق</button>
+          </div>
+        </div>
+        <button class="primary-btn green-btn" id="towerCashoutBtn" onclick="cashoutTower()" disabled>💰 سحب الأرباح المعلقة للرصيد</button>
+        <div class="tower-note" id="towerWarnTxt">🔒 الخروج من اللعبة أو سحب الأرباح لا يعيدك للطابق الأول؛ ستكمل من طابقك الحالي. العودة للطابق 1 تحدث فقط عند لمس الفخ ✴️ / 🌟 أو انتهاء الوقت!</div>
       </div>
     </section>
 
     <section id="tab-hammers" class="tab-pane">
       <div class="card">
-        <div class="section-title" data-i18n="channelTaskTitle">مهمة القناة الرسمية</div>
-        <div class="list-item">
-          <div class="item-info">
-            <h4>@ngmcoin</h4>
-            <p data-i18n="channelDesc">اشترك في قناة المشروع الرسمية واحصل على مكافأة لمرة واحدة</p>
-          </div>
-          <button class="action-btn" id="btnChannel" onclick="claimChannel()">+2.00 NGM</button>
-        </div>
+        <div class="section-title" id="channelTaskTitle">مهمة القناة الرسمية</div>
+        <div class="list-item"><div class="item-info"><h4>@ngmcoin</h4><p id="channelDesc">اشترك في قناة المشروع الرسمية واحصل على مكافأة لمرة واحدة</p></div><button class="action-btn" id="btnChannel" onclick="claimChannel()">+2.00 NGM</button></div>
       </div>
-
       <div class="card">
-        <div class="section-title">
-          <span data-i18n="hammersTitle">متجر المطارق التنافسية</span>
-          <span style="font-size:11px; color:var(--muted)" data-i18n="burnNote">تعود لصندوق التوزيع</span>
-        </div>
-        <div class="list-item">
-          <div class="item-info">
-            <h4 data-i18n="h1Name">🔨 مطرقة التركيز (+20% نقاط)</h4>
-            <p data-i18n="h1Desc">تمنحك 12 نقطة للنجمة و 30 للبلورة في كل ضربة</p>
-          </div>
-          <button class="action-btn" id="btnH1" onclick="buyHammer(1, 5)">5 NGM</button>
-        </div>
-        <div class="list-item">
-          <div class="item-info">
-            <h4 data-i18n="h2Name">💎 مطرقة الماس (+50% نقاط)</h4>
-            <p data-i18n="h2Desc">تمنحك 15 نقطة للنجمة و 37 للبلورة لمضاعفة فرص الفوز</p>
-          </div>
-          <button class="action-btn" id="btnH2" onclick="buyHammer(2, 15)">15 NGM</button>
-        </div>
+        <div class="section-title"><span id="hammersTitle">متجر المطارق التنافسية</span><span style="font-size:11px; color:var(--muted)" id="burnNote">تعود لصندوق التوزيع</span></div>
+        <div class="list-item"><div class="item-info"><h4 id="h1Name">🔨 مطرقة التركيز (+20% نقاط)</h4><p id="h1Desc">تمنحك 12 نقطة للنجمة و 30 للبلورة في كل ضربة</p></div><button class="action-btn" id="btnH1" onclick="buyHammer(1, 5)">5 NGM</button></div>
+        <div class="list-item"><div class="item-info"><h4 id="h2Name">💎 مطرقة الماس (+50% نقاط)</h4><p id="h2Desc">تمنحك 15 نقطة للنجمة و 37 للبلورة لمضاعفة فرص الفوز</p></div><button class="action-btn" id="btnH2" onclick="buyHammer(2, 15)">15 NGM</button></div>
       </div>
     </section>
 
     <section id="tab-ads" class="tab-pane">
       <div class="card">
-        <div class="section-title">
-          <span data-i18n="adsTitle">مركز الإعلانات (50 إعلاناً)</span>
-          <span style="font-size:11px; color:var(--gold)"><span id="dailyAdsCount">0</span>/3 (24h)</span>
-        </div>
-        <p style="font-size:11.5px; color:var(--muted); margin-bottom:10px; line-height:1.5;" data-i18n="adsRule">
-          شاهد أي إعلان مختلف حتى النهاية لتحصل على 1.00 NGM (بحد أقصى 3 إعلانات مختلفة كل 24 ساعة، وصفر للإعلان المكرر).
-        </p>
+        <div class="section-title"><span id="adsTitle">مركز الإعلانات (50 إعلاناً)</span><span style="font-size:11px; color:var(--gold)"><span id="dailyAdsCount">0</span>/3 (24h)</span></div>
+        <p style="font-size:11.5px; color:var(--muted); margin-bottom:10px; line-height:1.5;" id="adsRule">شاهد أي إعلان مختلف حتى النهاية لتحصل على 1.00 NGM (بحد أقصى 3 إعلانات مختلفة كل 24 ساعة، وصفر للإعلان المكرر).</p>
         <div id="adsList"></div>
       </div>
     </section>
 
     <section id="tab-friends" class="tab-pane">
       <div class="card">
-        <div class="section-title" data-i18n="refTitle">دعوة الأصدقاء (@SpeedNgmcoin_bot)</div>
-        <p style="font-size:12px; color:var(--muted); margin-bottom:12px; line-height:1.6;" data-i18n="refDesc">
-          ادعُ أصدقاءك عبر رابطك الخاص؛ تحصل على 5.00 NGM عن كل صديق يُكمل 10 جولات داخل الحلبة.
-        </p>
-        <input type="text" class="input-field" id="refLink" readonly value="https://t.me/SpeedNgmcoin_bot?start=ref_ngm" />
-        <button class="primary-btn" onclick="copyRef()" data-i18n="copyBtn">📋 نسخ رابط الدعوة</button>
+        <div class="section-title" id="refTitle">دعوة الأصدقاء (@SpeedNgmcoin_bot)</div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:12px; line-height:1.6;" id="refDesc">ادعُ أصدقاءك عبر رابطك الخاص؛ تحصل على 5.00 NGM عن كل صديق يُكمل 10 جولات داخل الحلبة.</p>
+        <input type="text" class="input-field" id="refLink" readonly value="https://t.me" />
+        <button class="primary-btn" onclick="copyRef()" id="copyBtn">📋 نسخ رابط الدعوة</button>
+        <button class="primary-btn cyan-btn" onclick="inviteFriend()" id="inviteBtn">📤 دعوة صديق</button>
       </div>
     </section>
 
     <section id="tab-wallet" class="tab-pane">
       <div class="card">
-        <div class="section-title" data-i18n="walletTitle">محفظة BEP-20 والسحب</div>
-        <p style="font-size:12px; color:var(--muted); margin-bottom:10px; line-height:1.5;" data-i18n="walletDesc">
-          أدخل عنوان محفظتك على شبكة BNB Smart Chain (BEP-20). عملات التدريب الوهمية (DEMO) لا تُسحب.
-        </p>
+        <div class="section-title" id="walletTitle">محفظة BEP-20 والسحب</div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:10px; line-height:1.5;" id="walletDesc">أدخل عنوان محفظتك على شبكة BNB Smart Chain (BEP-20). عملات التدريب الوهمية (DEMO) لا تُسحب.</p>
         <input type="text" class="input-field" id="walletAddr" placeholder="0x..." />
-        <button class="primary-btn" style="margin-bottom:12px;" onclick="saveWallet()" data-i18n="saveWalletBtn">حفظ عنوان المحفظة</button>
-
-        <div class="list-item">
-          <div class="item-info">
-            <h4 data-i18n="minWithdraw">الحد الأدنى للسحب: 50 NGM</h4>
-            <p data-i18n="withdrawNote">يتم التحويل من صندوق التوزيع (3,000,000 NGM)</p>
-          </div>
-          <button class="action-btn" onclick="requestWithdraw()" data-i18n="withdrawBtn">طلب سحب</button>
-        </div>
+        <button class="primary-btn" style="margin-bottom:12px;" onclick="saveWallet()" id="saveWalletBtn">حفظ عنوان المحفظة</button>
+        <div class="list-item"><div class="item-info"><h4 id="minWithdraw">الحد الأدنى للسحب: 50 NGM</h4><p id="withdrawNote">يتم التحويل من صندوق التوزيع (3,000,000 NGM)</p></div><button class="action-btn" onclick="requestWithdraw()" id="withdrawBtn">طلب سحب</button></div>
       </div>
     </section>
   </main>
 
   <nav class="nav">
-    <button class="nav-item active" onclick="switchTab('arena', this)">
-      <span class="nav-icon">⚔️</span>
-      <span data-i18n="navArena">الحلبة</span>
-    </button>
-    <button class="nav-item" onclick="switchTab('hammers', this)">
-      <span class="nav-icon">🔨</span>
-      <span data-i18n="navHammers">المطارق</span>
-    </button>
-    <button class="nav-item" onclick="switchTab('ads', this)">
-      <span class="nav-icon">📺</span>
-      <span data-i18n="navAds">الإعلانات</span>
-    </button>
-    <button class="nav-item" onclick="switchTab('friends', this)">
-      <span class="nav-icon">👥</span>
-      <span data-i18n="navFriends">الأصدقاء</span>
-    </button>
-    <button class="nav-item" onclick="switchTab('wallet', this)">
-      <span class="nav-icon">💼</span>
-      <span data-i18n="navWallet">المحفظة</span>
-    </button>
+    <button class="nav-item active" onclick="switchTab('arena', this)"><span class="nav-icon">⚔️</span><span id="navArena">الحلبة</span></button>
+    <button class="nav-item" onclick="switchTab('tower', this)"><span class="nav-icon">🏰</span><span id="navTower">البرج</span></button>
+    <button class="nav-item" onclick="switchTab('hammers', this)"><span class="nav-icon">🔨</span><span id="navHammers">المطارق</span></button>
+    <button class="nav-item" onclick="switchTab('ads', this)"><span class="nav-icon">📺</span><span id="navAds">الإعلانات</span></button>
+    <button class="nav-item" onclick="switchTab('friends', this)"><span class="nav-icon">👥</span><span id="navFriends">الأصدقاء</span></button>
+    <button class="nav-item" onclick="switchTab('wallet', this)"><span class="nav-icon">💼</span><span id="navWallet">المحفظة</span></button>
   </nav>
 
-  <div id="guideModal" class="modal">
+  <div id="guideModal" class="modal" onclick="if(event.target===this) closeGuide()">
     <div class="modal-box">
-      <h3 data-i18n="guideHeader">📖 شرح قواعد واقتصاد Speed NGMCOIN</h3>
+      <h3 id="guideHeader">📖 شرح قواعد واقتصاد Speed NGMCOIN</h3>
       <ul id="guideList"></ul>
-      <button class="primary-btn" onclick="closeGuide()" data-i18n="closeBtn">فهمت، إغلاق</button>
+      <button class="primary-btn" onclick="closeGuide()" id="closeBtn">فهمت، إغلاق</button>
     </div>
   </div>
 
   <div id="adModal" class="modal">
     <div class="modal-box" style="text-align:center;">
-      <h3>📺 مشاهدة الإعلان</h3>
-      <p style="font-size:12px; color:var(--muted); margin:10px 0;" data-i18n="adWaitText">يرجى الانتظار حتى انتهاء الـ 30 ثانية كاملة لاحتساب المكافأة:</p>
+      <h3 id="adModalTitle">📺 مشاهدة الإعلان</h3>
+      <p style="font-size:12px; color:var(--muted); margin:10px 0;" id="adWaitText">يرجى الانتظار حتى انتهاء الـ 30 ثانية كاملة لاحتساب المكافأة:</p>
       <div id="adCountdown" style="font-size:34px; font-weight:900; color:var(--gold); margin:12px 0;">30s</div>
-      <button class="primary-btn" id="adClaimBtn" disabled onclick="finishAd()" data-i18n="adWaitBtn">جارٍ التحقق...</button>
+      <button class="primary-btn" id="adClaimBtn" disabled onclick="finishAd()">جارٍ التحقق...</button>
     </div>
   </div>
-
-  <script>
+<script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
 
-    // AdsGram Official Rewarded Unit ID: 68743
     const ADSGRAM_BLOCK_ID = "68743";
     let AdController = null;
     if (window.Adsgram) {
+      try { AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID }); } catch (e) {}
+    }
+
+    const STORAGE_KEY = "speed_ngmcoin_state_v10";
+    let state = {
+      lang: "ar", realBal: 0.00, demoBal: 10.00, pool: 3000000,
+      hammer: 0, channelClaimed: false, wallet: "",
+      watchedAds: [], adsResetAt: Date.now() + 86400000,
+      tower: { demo: { floor: 1, pending: 0, paidEntry: false }, real: { floor: 1, pending: 0, paidEntry: false } }
+    };
+
+    const I18N = {
+      ar: {
+        dir: "rtl", nextLangBtn: "EN 🌐", subTitle: "حلبة البلورات التنافسية", guideBtn: "📖 الشرح",
+        realBalLabel: "الرصيد الحقيقي", demoBalLabel: "تدريب مجاني (وهمي)", poolLabel: "صندوق التوزيع:", liqLabel: "السيولة:",
+        chooseMode: "اختر وضع اللعب والتحدي", winShare: "ربح الفائز: 95%", demoStake: "تدريب 1 DEMO", demoWin: "وهمي للتجربة",
+        win1: "الفائز: 1.90 NGM", win2: "الفائز: 3.80 NGM", trapRule: "✴️ / 🌟 = خسارة فورية!",
+        youLbl: "أنت:", oppLbl: "الخصم:", speedNormal: "متوازنة ← سريعة ← سريعة جداً",
+        readyTitle: "جاهز لتحدي السرعة؟", readyDesc: "تبدأ السرعة متوازنة أول 5 ثوانٍ ثم ترتفع تدريجياً! اجمع ⭐ و 💎 وتجنب الأشكال الخادعة ✴️ و 🌟 لأن لمسها يُنهي الجولة بالخسارة فوراً.",
+        startBtn: "ابدأ الجولة الآن", towerTitle: "🏰 برج البلورات اللانهائي", tDemoSub: "تدريب مجاني", tRealSub: "دخول الطابق 1: 1 NGM",
+        tLblFloor: "الطابق المحفوظ", tLblPending: "ربح معلق", tLblNext: "جائزة الطابق", towerTrapRule: "✴️ / 🌟 = سقوط للطابق 1!",
+        tPtsLbl: "النقاط:", towerSpeedBadge: "متوازنة ← سريعة ← سريعة جداً", towerStartBtn: "ابدأ تسلق الطابق",
+        tCashout: "💰 سحب الأرباح المعلقة للرصيد",
+        tWarn: "🔒 الخروج من اللعبة أو سحب الأرباح لا يعيدك للطابق الأول؛ ستكمل من طابقك الحالي. العودة للطابق 1 تحدث فقط عند لمس الفخ ✴️ / 🌟 أو انتهاء الوقت!",
+        channelTaskTitle: "مهمة القناة الرسمية", channelDesc: "اشترك في قناة المشروع الرسمية واحصل على مكافأة لمرة واحدة",
+        hammersTitle: "متجر المطارق التنافسية", burnNote: "تعود لصندوق التوزيع",
+        h1Name: "🔨 مطرقة التركيز (+20% نقاط)", h1Desc: "تمنحك 12 نقطة للنجمة و 30 للبلورة في كل ضربة",
+        h2Name: "💎 مطرقة الماس (+50% نقاط)", h2Desc: "تمنحك 15 نقطة للنجمة و 37 للبلورة لمضاعفة فرص الفوز",
+        adsTitle: "مركز الإعلانات (50 إعلاناً)", adsRule: "شاهد أي إعلان مختلف حتى النهاية لتحصل على 1.00 NGM (بحد أقصى 3 إعلانات مختلفة كل 24 ساعة، وصفر للإعلان المكرر).",
+        refTitle: "دعوة الأصدقاء (@SpeedNgmcoin_bot)", refDesc: "ادعُ أصدقاءك عبر رابطك الخاص؛ تحصل على 5.00 NGM عن كل صديق يُكمل 10 جولات داخل الحلبة.",
+        copyBtn: "📋 نسخ رابط الدعوة", inviteBtn: "📤 دعوة صديق", inviteShareText: "انضم معي في تحدي Speed NGMCOIN واجمع البلورات واربح عملات NGM مجاناً!",
+        walletTitle: "محفظة BEP-20 والسحب", walletDesc: "أدخل عنوان محفظتك على شبكة BNB Smart Chain (BEP-20). عملات التدريب الوهمية (DEMO) لا تُسحب.",
+        saveWalletBtn: "حفظ عنوان المحفظة", minWithdraw: "الحد الأدنى للسحب: 50 NGM", withdrawNote: "يتم التحويل من صندوق التوزيع (3,000,000 NGM)",
+        withdrawBtn: "طلب سحب", navArena: "الحلبة", navTower: "البرج", navHammers: "المطارق", navAds: "الإعلانات", navFriends: "الأصدقاء", navWallet: "المحفظة",
+        guideHeader: "📖 شرح قواعد واقتصاد Speed NGMCOIN", closeBtn: "فهمت، إغلاق",
+        adModalTitle: "📺 مشاهدة الإعلان", adWaitText: "يرجى الانتظار حتى انتهاء الـ 30 ثانية كاملة لاحتساب المكافأة:", adWaitBtn: "جارٍ التحقق...", adClaimNow: "✅ استلم +1.00 NGM الآن",
+        guideItems: [
+          "البداية بدون تضخم: يبدأ اللاعب برصيد 0.00 NGM حقيقي، و 10.00 DEMO للتدريب المجاني تتجدد مجاناً كلما نفدت ولا تُسحب.",
+          "سرعة متدرجة وخسارة فورية: تبدأ الجولة بسرعة متوازنة أول 5 ثوانٍ ثم ترتفع للسرعة القصوى. اجمع ⭐ (+10) و 💎 (+25)، ولمس ✴️ أو 🌟 يُنهي الجولة بالخسارة فوراً.",
+          "جولات التحدي (1 أو 2 NGM): يحصل الفائز على 95% (1.90 أو 3.80 NGM) وتعود 5% لصندوق التوزيع الدوار (3,000,000 NGM).",
+          "المهام والإعلانات: الاشتراك في القناة @ngmcoin يمنح +2.00 NGM لمرة واحدة، ومشاهدة الإعلانات تمنح 1.00 NGM لكل إعلان مختلف بحد أقصى 3 إعلانات كل 24 ساعة.",
+          "دعوة الأصدقاء: تحصل على 5.00 NGM بعد إكمال صديقك 10 جولات فعلية.",
+          "البرج اللانهائي: اصعد الطوابق لمضاعفة أرباحك؛ الخروج أو سحب الأرباح لا يعيدك للطابق الأول، وتعود للطابق 1 فقط عند لمس الفخ أو انتهاء الوقت."
+        ]
+      },
+    en: {
+        dir: "ltr", nextLangBtn: "中文 🌐", subTitle: "Crystal PvP Arena", guideBtn: "📖 Guide",
+        realBalLabel: "Real Balance", demoBalLabel: "Free Practice (Demo)", poolLabel: "Reward Pool:", liqLabel: "Liquidity:",
+        chooseMode: "Choose Battle Mode", winShare: "Winner Share: 95%", demoStake: "Practice 1 DEMO", demoWin: "Demo Mode",
+        win1: "Winner: 1.90 NGM", win2: "Winner: 3.80 NGM", trapRule: "✴️ / 🌟 = Instant Loss!",
+        youLbl: "You:", oppLbl: "Rival:", speedNormal: "Balanced -> Fast -> Very Fast",
+        readyTitle: "Ready for Speed Battle?", readyDesc: "Balanced speed for the first 5s then accelerates! Collect ⭐ & 💎 and avoid traps ✴️ & 🌟 or you lose immediately.",
+        startBtn: "Start Round Now", towerTitle: "🏰 Infinite Crystal Tower", tDemoSub: "Free Practice", tRealSub: "Floor 1 Entry: 1 NGM",
+        tLblFloor: "Saved Floor", tLblPending: "Pending Win", tLblNext: "Floor Reward", towerTrapRule: "✴️ / 🌟 = Fall to Floor 1!",
+        tPtsLbl: "Points:", towerSpeedBadge: "Balanced -> Fast -> Very Fast", towerStartBtn: "Start Climbing Floor",
+        tCashout: "💰 Claim Pending Winnings",
+        tWarn: "🔒 Exiting or claiming rewards will NOT reset you to Floor 1. You only return to Floor 1 if you hit a trap ✴️ / 🌟 or run out of time!",
+        channelTaskTitle: "Official Channel Task", channelDesc: "Join the official project channel for a one-time reward",
+        hammersTitle: "Competitive Hammers Shop", burnNote: "Returns to Pool",
+        h1Name: "🔨 Focus Hammer (+20% Pts)", h1Desc: "Grants 12 pts per star and 30 pts per gem",
+        h2Name: "💎 Diamond Hammer (+50% Pts)", h2Desc: "Grants 15 pts per star and 37 pts per gem",
+        adsTitle: "Ads Center (50 Ads)", adsRule: "Watch any different ad until the end to earn 1.00 NGM (max 3 different ads per 24h, 0 for repeated ads).",
+        refTitle: "Invite Friends (@SpeedNgmcoin_bot)", refDesc: "Invite friends with your link; earn 5.00 NGM for each friend who completes 10 arena rounds.",
+        copyBtn: "📋 Copy Invite Link", inviteBtn: "📤 Invite a Friend", inviteShareText: "Join me in Speed NGMCOIN! Collect crystals and earn NGM rewards!",
+        walletTitle: "BEP-20 Wallet & Withdrawal", walletDesc: "Enter your BNB Smart Chain (BEP-20) wallet address. Demo tokens cannot be withdrawn.",
+        saveWalletBtn: "Save Wallet Address", minWithdraw: "Min Withdrawal: 50 NGM", withdrawNote: "Paid from Reward Pool (3,000,000 NGM)",
+        withdrawBtn: "Request Withdraw", navArena: "Arena", navTower: "Tower", navHammers: "Hammers", navAds: "Ads", navFriends: "Friends", navWallet: "Wallet",
+        guideHeader: "📖 Speed NGMCOIN Rules & Economy", closeBtn: "Got it, Close",
+        adModalTitle: "📺 Watching Ad", adWaitText: "Please wait the full 30 seconds to verify your reward:", adWaitBtn: "Verifying...", adClaimNow: "✅ Claim +1.00 NGM Now",
+        guideItems: [
+          "Zero-Inflation Start: Players start with 0.00 real NGM and 10.00 free DEMO tokens that refill anytime and cannot be withdrawn.",
+          "Escalating Speed & Instant Loss: Balanced speed for the first 5s then maximum speed. Collect ⭐ (+10) & 💎 (+25); touching ✴️ or 🌟 ends the round immediately.",
+          "Challenge Rounds (1 or 2 NGM): Winner receives 95% (1.90 or 3.80 NGM), and 5% returns to the rotating Reward Pool (3,000,000 NGM).",
+          "Tasks & Ads: Subscribing to @ngmcoin grants +2.00 NGM once, and watching unique ads grants 1.00 NGM each (max 3 different ads per 24h).",
+          "Invite Friends: Earn 5.00 NGM after your invited friend completes 10 active rounds.",
+          "Infinite Tower: Climb floors to multiply rewards; exiting or claiming does NOT reset Floor 1—only hitting a trap or timeout resets you."
+        ]
+      },
+      zh: {
+        dir: "ltr", nextLangBtn: "AR 🌐", subTitle: "水晶竞技场与无限高塔", guideBtn: "📖 说明",
+        realBalLabel: "真实余额", demoBalLabel: "免费练习 (模拟)", poolLabel: "奖励池:", liqLabel: "流动性:",
+        chooseMode: "选择对战模式", winShare: "胜者奖励: 95%", demoStake: "练习 1 DEMO", demoWin: "模拟体验",
+        win1: "胜者: 1.90 NGM", win2: "胜者: 3.80 NGM", trapRule: "✴️ / 🌟 = 立即失败!",
+        youLbl: "你:", oppLbl: "对手:", speedNormal: "均衡 -> 快速 -> 极速",
+        readyTitle: "准备好速度挑战了吗？", readyDesc: "前5秒速度均衡，随后逐渐加快！收集 ⭐ 和 💎，避开陷阱 ✴️ 和 🌟，触碰陷阱将立即失败。",
+        startBtn: "立即开始", towerTitle: "🏰 无限水晶高塔", tDemoSub: "免费练习", tRealSub: "第1层入场: 1 NGM",
+        tLblFloor: "当前保存层数", tLblPending: "待领取收益", tLblNext: "本层奖励", towerTrapRule: "✴️ / 🌟 = 跌回第 1 层!",
+        tPtsLbl: "积分:", towerSpeedBadge: "均衡 -> 快速 -> 极速", towerStartBtn: "开始攀登本层",
+        tCashout: "💰 领取收益到余额",
+        tWarn: "🔒 退出游戏或领取收益不会重置回第1层，您将从当前层数继续挑战。仅在触碰陷阱 ✴️ / 🌟 或超时时才会回到第1层！",
+        channelTaskTitle: "官方频道任务", channelDesc: "订阅官方项目频道即可获得一次性奖励",
+        hammersTitle: "竞技战锤商店", burnNote: "回流至奖励池",
+        h1Name: "🔨 专注战锤 (+20% 积分)", h1Desc: "每次点击星星得12分，宝石得30分",
+        h2Name: "💎 钻石战锤 (+50% 积分)", h2Desc: "每次点击星星得15分，宝石得37分",
+        adsTitle: "广告中心 (50个广告)", adsRule: "完整观看任意不同广告可获得 1.00 NGM（每24小时最多3个不同广告，重复观看奖励为0）。",
+        refTitle: "邀请好友 (@SpeedNgmcoin_bot)", refDesc: "通过专属链接邀请好友；每有1位好友完成10局竞技场对战，您可获得 5.00 NGM。",
+        copyBtn: "📋 复制邀请链接", inviteBtn: "📤 邀请好友", inviteShareText: "和我一起玩 Speed NGMCOIN！收集水晶赢取免费 NGM 奖励！",
+        walletTitle: "BEP-20 钱包与提现", walletDesc: "请输入您的 BNB Smart Chain (BEP-20) 钱包地址。模拟币 (DEMO) 不可提现。",
+        saveWalletBtn: "保存钱包地址", minWithdraw: "最低提现: 50 NGM", withdrawNote: "由奖励池支付 (3,000,000 NGM)",
+        withdrawBtn: "申请提现", navArena: "竞技场", navTower: "无限塔", navHammers: "战锤", navAds: "广告", navFriends: "好友", navWallet: "钱包",
+        guideHeader: "📖 Speed NGMCOIN 规则与经济模型", closeBtn: "明白了，关闭",
+        adModalTitle: "📺 观看广告", adWaitText: "请完整等待 30 秒以验证奖励：", adWaitBtn: "验证中...", adClaimNow: "✅ 立即领取 +1.00 NGM",
+        guideItems: [
+          "无通胀开局：玩家初始拥有 0.00 真实 NGM 和 10.00 免费模拟币 DEMO（用完可随时免费补充，不可提现）。",
+          "阶梯速度与立即失败：前5秒均衡速度，随后进入高速模式。收集 ⭐ (+10) 和 💎 (+25)，触碰 ✴️ 或 🌟 立即失败。",
+          "挑战对局（1 或 2 NGM）：胜者赢得 95%（1.90 或 3.80 NGM），5% 回流至循环奖励池（3,000,000 NGM）。",
+          "任务与广告：订阅官方频道 @ngmcoin 一次性奖励 +2.00 NGM；观看不同广告每个奖励 1.00 NGM（每24小时最多3个）。",
+          "邀请好友：好友完成 10 局有效对战后，您可获得 5.00 NGM 奖励。",
+          "无限高塔：攀登楼层倍增收益；退出或领取收益不会重置回第1层，仅在触碰陷阱或超时时返回第1层。"
+        ]
+      }
+    };  
+  function loadState() {
       try {
-        AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
-      } catch (e) {
-        console.warn("AdsGram init fallback:", e);
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+          if (!state.tower || !state.tower.demo || !state.tower.real) {
+            state.tower = { demo: { floor: 1, pending: 0, paidEntry: false }, real: { floor: 1, pending: 0, paidEntry: false } };
+          }
+        }
+      } catch (e) {}
+
+      if (tg && tg.CloudStorage) {
+        tg.CloudStorage.getItem("ngm_tower_v10", (err, val) => {
+          if (!err && val) {
+            try {
+              const cloudTower = JSON.parse(val);
+              if (cloudTower.real && cloudTower.real.floor > state.tower.real.floor) state.tower.real = cloudTower.real;
+              if (cloudTower.demo && cloudTower.demo.floor > state.tower.demo.floor) state.tower.demo = cloudTower.demo;
+              saveState(false);
+              updateTowerUI();
+            } catch (e) {}
+          }
+        });
+      }
+
+      if (Date.now() > state.adsResetAt) {
+        state.watchedAds = [];
+        state.adsResetAt = Date.now() + 86400000;
       }
     }
 
-    const STORAGE_KEY = 'ngm_speed_pvp_v9';
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
-      lang: 'ar',
-      realBal: 0.00,
-      demoBal: 10.00,
-      pool: 3000000.00,
-      channelClaimed: false,
-      hammer: 0,
-      watchedAds: [],
-      dailyAds: [],
-      wallet: ''
-    };
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function saveState(syncCloud = true) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (syncCloud && tg && tg.CloudStorage) {
+        try { tg.CloudStorage.setItem("ngm_tower_v10", JSON.stringify(state.tower)); } catch (e) {}
+      }
       updateUI();
     }
 
-    const i18n = {
-      ar: {
-        subTitle: 'حلبة البلورات التنافسية',
-        guideBtn: '📖 الشرح',
-        realBalLabel: 'الرصيد الحقيقي',
-        demoBalLabel: 'تدريب مجاني (وهمي)',
-        refillBtn: '🔄 +10',
-        poolLabel: 'صندوق التوزيع:',
-        liqLabel: 'السيولة:',
-        chooseMode: 'اختر وضع اللعب والتحدي',
-        winShare: 'ربح الفائز: 95%',
-        demoStake: 'تدريب 1 DEMO',
-        demoWin: 'وهمي للتجربة',
-        win1: 'الفائز: 1.90 NGM',
-        win2: 'الفائز: 3.80 NGM',
-        trapRule: '✴️ / 🌟 = خسارة فورية!',
-        youLbl: 'أنت:',
-        oppLbl: 'الخصم:',
-        speedNormal: 'السرعة: متوازنة ← تصاعدية',
-        readyTitle: 'جاهز لتحدي السرعة؟',
-        readyDesc: 'تبدأ السرعة متوازنة أول 8 ثوانٍ ثم ترتفع تدريجياً! اجمع ⭐ و 💎 وتجنب الأشكال الخادعة ✴️ و 🌟 لأن لمسها يُنهي الجولة بالخسارة فوراً.',
-        startBtn: 'ابدأ الجولة الآن',
-        channelTaskTitle: 'مهمة القناة الرسمية',
-        channelDesc: 'اشترك في قناة المشروع الرسمية واحصل على مكافأة لمرة واحدة',
-        hammersTitle: 'متجر المطارق التنافسية',
-        burnNote: 'تعود لصندوق التوزيع',
-        h1Name: '🔨 مطرقة التركيز (+20% نقاط)',
-        h1Desc: 'تمنحك 12 نقطة للنجمة و 30 للبلورة في كل ضربة',
-        h2Name: '💎 مطرقة الماس (+50% نقاط)',
-        h2Desc: 'تمنحك 15 نقطة للنجمة و 37 للبلورة لمضاعفة فرص الفوز',
-        adsTitle: 'مركز الإعلانات (50 إعلاناً)',
-        adsRule: 'شاهد أي إعلان مختلف حتى النهاية لتحصل على 1.00 NGM (بحد أقصى 3 إعلانات مختلفة كل 24 ساعة، وصفر للإعلان المكرر).',
-        refTitle: 'دعوة الأصدقاء (@SpeedNgmcoin_bot)',
-        refDesc: 'ادعُ أصدقاءك عبر رابطك الخاص؛ تحصل على 5.00 NGM عن كل صديق يُكمل 10 جولات داخل الحلبة.',
-        copyBtn: '📋 نسخ رابط الدعوة',
-        walletTitle: 'محفظة BEP-20 والسحب',
-        walletDesc: 'أدخل عنوان محفظتك على شبكة BNB Smart Chain (BEP-20). عملات التدريب الوهمية (DEMO) لا تُسحب.',
-        saveWalletBtn: 'حفظ عنوان المحفظة',
-        minWithdraw: 'الحد الأدنى للسحب: 50 NGM',
-        withdrawNote: 'يتم التحويل من صندوق التوزيع (3,000,000 NGM)',
-        withdrawBtn: 'طلب سحب',
-        navArena: 'الحلبة',
-        navHammers: 'المطارق',
-        navAds: 'الإعلانات',
-        navFriends: 'الأصدقاء',
-        navWallet: 'المحفظة',
-        guideHeader: '📖 شرح قواعد واقتصاد Speed NGMCOIN',
-        closeBtn: 'فهمت، إغلاق',
-        adWaitText: 'يرجى الانتظار حتى انتهاء الـ 30 ثانية كاملة لاحتساب المكافأة:',
-        adWaitBtn: 'جارٍ التحقق...',
-        guideItems: [
-          'البداية بدون تضخم: يبدأ اللاعب برصيد 0.00 NGM حقيقي، و 10.00 DEMO للتدريب المجاني تتجدد مجاناً كلما نفدت ولا تُسحب.',
-          'سرعة متدرجة وخسارة فورية: تبدأ الجولة بسرعة متوازنة أول 8 ثوانٍ ثم ترتفع للسرعة القصوى. اجمع ⭐ (+10) و 💎 (+25)، ولمس ✴️ أو 🌟 يُنهي الجولة بالخسارة فوراً.',
-          'جولات التحدي (1 أو 2 NGM): يحصل الفائز على 95% (1.90 أو 3.80 NGM) وتعود 5% لصندوق التوزيع الدوّار (3,000,000 NGM).',
-          'المهام والإعلانات: الاشتراك في القناة @ngmcoin يمنح +2.00 NGM لمرة واحدة، ومشاهدة الإعلانات تمنح 1.00 NGM لكل إعلان مختلف بحد أقصى 3 إعلانات كل 24 ساعة.',
-          'دعوة الأصدقاء: تحصل على 5.00 NGM بعد إكمال صديقك 10 جولات فعلية.'
-        ]
-      },
-      en: {
-        subTitle: 'Crystal PvP Speed Arena',
-        guideBtn: '📖 Guide',
-        realBalLabel: 'Real Balance',
-        demoBalLabel: 'Free Practice (Demo)',
-        refillBtn: '🔄 +10',
-        poolLabel: 'Reward Pool:',
-        liqLabel: 'Liquidity:',
-        chooseMode: 'Select Game & Stake Mode',
-        winShare: 'Winner Takes: 95%',
-        demoStake: 'Practice 1 DEMO',
-        demoWin: 'Virtual Practice',
-        win1: 'Winner: 1.90 NGM',
-        win2: 'Winner: 3.80 NGM',
-        trapRule: '✴️ / 🌟 = Instant Loss!',
-        youLbl: 'You:',
-        oppLbl: 'Rival:',
-        speedNormal: 'Speed: Balanced -> Escalating',
-        readyTitle: 'Ready for Speed PvP?',
-        readyDesc: 'Speed starts balanced for the first 8s then ramps up! Tap ⭐ & 💎, and avoid traps ✴️ & 🌟 (touching them causes an instant loss).',
-        startBtn: 'Start Match Now',
-        channelTaskTitle: 'Official Channel Task',
-        channelDesc: 'Join our official project channel for a one-time reward',
-        hammersTitle: 'Competitive Hammers Shop',
-        burnNote: 'Returns to Reward Pool',
-        h1Name: '🔨 Focus Hammer (+20% Pts)',
-        h1Desc: 'Grants 12 pts per star & 30 pts per crystal',
-        h2Name: '💎 Diamond Hammer (+50% Pts)',
-        h2Desc: 'Grants 15 pts per star & 37 pts per crystal',
-        adsTitle: 'Ads Center (50 Ads)',
-        adsRule: 'Watch any unique ad to completion to earn 1.00 NGM (max 3 different ads per 24h, 0 for repeated ads).',
-        refTitle: 'Invite Friends (@SpeedNgmcoin_bot)',
-        refDesc: 'Share your invite link; earn 5.00 NGM once your invited friend completes 10 matches.',
-        copyBtn: '📋 Copy Invite Link',
-        walletTitle: 'BEP-20 Wallet & Withdraw',
-        walletDesc: 'Enter your BNB Smart Chain (BEP-20) address. Demo practice coins cannot be withdrawn.',
-        saveWalletBtn: 'Save Wallet Address',
-        minWithdraw: 'Minimum Withdrawal: 50 NGM',
-        withdrawNote: 'Paid from the 3,000,000 NGM Reward Pool',
-        withdrawBtn: 'Withdraw',
-        navArena: 'Arena',
-        navHammers: 'Hammers',
-        navAds: 'Ads',
-        navFriends: 'Friends',
-        navWallet: 'Wallet',
-        guideHeader: '📖 Speed NGMCOIN Rules & Tokenomics',
-        closeBtn: 'Got it, Close',
-        adWaitText: 'Please wait the full 30 seconds to verify your reward:',
-        adWaitBtn: 'Verifying...',
-        guideItems: [
-          'Zero-Inflation Start: Start with 0.00 real NGM and 10.00 virtual DEMO coins (free unlimited refill, non-withdrawable).',
-          'Progressive Speed & Instant Loss: Balanced speed for the first 8s, then ramps up to full speed. Tap ⭐ (+10) & 💎 (+25). Touching ✴️ or 🌟 ends the match in an instant loss.',
-          'PvP Stakes (1 or 2 NGM): Winner receives 95% (1.90 or 3.80 NGM) while 5% returns to the 3,000,000 NGM Reward Pool.',
-          'Tasks & Ads: Joining @ngmcoin grants +2.00 NGM once. Watching unique ads grants 1.00 NGM each (max 3 unique ads per 24h).',
-          'Referrals: Earn 5.00 NGM after your invited friend completes 10 matches.'
-        ]
-      }
-    };
-
     function showToast(msg) {
-      const t = document.getElementById('toast');
-      if (!t) return;
-      t.textContent = msg;
-      t.style.display = 'block';
+      const t = document.getElementById("toast");
+      t.innerText = msg;
+      t.style.display = "block";
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2800);
     }
 
     function toggleLang() {
-      state.lang = state.lang === 'ar' ? 'en' : 'ar';
-      saveState();
+      state.lang = state.lang === "ar" ? "en" : (state.lang === "en" ? "zh" : "ar");
+      saveState(false);
+      renderAds();
+      updateTowerUI();
+    }
+
+    function applyTranslations() {
+      const t = I18N[state.lang] || I18N.ar;
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = t.dir;
+      document.getElementById("langBtn").innerText = t.nextLangBtn;
+
+      const textIds = [
+        "subTitle", "guideBtn", "realBalLabel", "demoBalLabel", "poolLabel", "liqLabel",
+        "chooseMode", "winShare", "demoStake", "demoWin", "win1", "win2", "trapRule",
+        "youLbl", "oppLbl", "speedNormal", "readyTitle", "readyDesc", "startBtn",
+        "tDemoSub", "tRealSub", "tLblFloor", "tLblPending", "tLblNext",
+        "towerTrapRule", "tPtsLbl", "towerSpeedBadge", "towerStartBtn",
+        "channelTaskTitle", "channelDesc", "hammersTitle", "burnNote",
+        "h1Name", "h1Desc", "h2Name", "h2Desc", "adsTitle", "adsRule",
+        "refTitle", "refDesc", "copyBtn", "inviteBtn", "walletTitle", "walletDesc",
+        "saveWalletBtn", "minWithdraw", "withdrawNote", "withdrawBtn",
+        "navArena", "navTower", "navHammers", "navAds", "navFriends", "navWallet",
+        "guideHeader", "closeBtn", "adModalTitle", "adWaitText"
+      ];
+      textIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && t[id]) el.innerText = t[id];
+      });
+      document.getElementById("towerTitleTxt").innerText = t.towerTitle;
+      document.getElementById("towerWarnTxt").innerText = t.tWarn;
     }
 
     function updateUI() {
-      const isAr = state.lang === 'ar';
-      document.documentElement.lang = state.lang;
-      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
-      document.getElementById('langBtn').textContent = isAr ? 'EN 🌐' : 'عربي 🌐';
+      applyTranslations();
+      document.getElementById("realBal").innerText = state.realBal.toFixed(2);
+      document.getElementById("demoBal").innerText = state.demoBal.toFixed(2);
+      document.getElementById("poolVal").innerText = Math.floor(state.pool).toLocaleString();
+      document.getElementById("dailyAdsCount").innerText = Math.min(state.watchedAds.length, 3);
+      if (state.wallet) document.getElementById("walletAddr").value = state.wallet;
 
-      const dict = i18n[state.lang];
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key]) el.textContent = dict[key];
-      });
-
-      document.getElementById('realBal').textContent = state.realBal.toFixed(2);
-      document.getElementById('demoBal').textContent = state.demoBal.toFixed(2);
-      document.getElementById('poolVal').textContent = state.pool.toLocaleString('en-US', { maximumFractionDigits: 2 });
-
-      const chBtn = document.getElementById('btnChannel');
+      const doneLbl = state.lang === "ar" ? "مشاهد ✓" : (state.lang === "zh" ? "已完成 ✓" : "Done ✓");
       if (state.channelClaimed) {
-        chBtn.textContent = isAr ? 'تم الاستلام ✓' : 'Claimed ✓';
-        chBtn.classList.add('done');
+        const b = document.getElementById("btnChannel");
+        b.innerText = doneLbl; b.classList.add("done"); b.disabled = true;
       }
-
       if (state.hammer >= 1) {
-        document.getElementById('btnH1').textContent = isAr ? 'مُفعّلة ✓' : 'Owned ✓';
-        document.getElementById('btnH1').classList.add('done');
+        const h1 = document.getElementById("btnH1");
+        h1.innerText = doneLbl; h1.classList.add("done"); h1.disabled = true;
       }
       if (state.hammer >= 2) {
-        document.getElementById('btnH2').textContent = isAr ? 'مُفعّلة ✓' : 'Owned ✓';
-        document.getElementById('btnH2').classList.add('done');
+        const h2 = document.getElementById("btnH2");
+        h2.innerText = doneLbl; h2.classList.add("done"); h2.disabled = true;
       }
-
-      if (state.wallet) document.getElementById('walletAddr').value = state.wallet;
-
-      const now = Date.now();
-      state.dailyAds = state.dailyAds.filter(ts => now - ts < 86400000);
-      document.getElementById('dailyAdsCount').textContent = state.dailyAds.length;
-
-      renderAds();
     }
 
-    function switchTab(tabId, btn) {
-      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      document.getElementById('tab-' + tabId).classList.add('active');
-      btn.classList.add('active');
-    }
-
-    function openGuide() {
-      const list = document.getElementById('guideList');
-      list.innerHTML = i18n[state.lang].guideItems.map(item => `<li>${item}</li>`).join('');
-      document.getElementById('guideModal').classList.add('open');
-    }
-    function closeGuide() {
-      document.getElementById('guideModal').classList.remove('open');
-    }
-
-    let selectedMode = 'demo';
-    function selectMode(m) {
-      if (gameRunning) return;
-      selectedMode = m;
-      document.querySelectorAll('.stake-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('mode-' + m).classList.add('active');
+    function switchTab(tabId, el) {
+      if (matchActive || towerActive) {
+        return showToast(state.lang === "ar" ? "⚠️ أكمل الجولة الحالية أولاً!" : (state.lang === "zh" ? "⚠️ 请先完成当前回合！" : "⚠️ Finish the active round first!"));
+      }
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById("tab-" + tabId).classList.add("active");
+      el.classList.add("active");
+      if (tabId === "tower") updateTowerUI();
     }
 
     function refillDemo() {
-      if (state.demoBal >= 1) {
-        showToast(state.lang === 'ar' ? 'لديك عملات تدريب وهمية كافية!' : 'You still have demo coins!');
-        return;
-      }
-      state.demoBal = 10.00;
-      saveState();
-      showToast(state.lang === 'ar' ? 'تم تجديد 10 عملات تدريب وهمية مجاناً!' : 'Refilled 10 free virtual DEMO coins!');
+      state.demoBal += 10;
+      saveState(false);
+      showToast(state.lang === "ar" ? "✅ تمت إضافة +10.00 DEMO" : (state.lang === "zh" ? "✅ 已补充 +10.00 DEMO" : "✅ Added +10.00 DEMO"));
     }
 
-    let gameRunning = false;
-    let myScore = 0;
-    let oppScore = 0;
-    let timeLeft = 20;
-    let gameTimer = null;
-    let spawnTimer = null;
-    let animFrame = null;
-    let activeItems = [];
+    function getRainPhase(elapsedSec) {
+      if (elapsedSec < 5) {
+        return { spawnMs: 360, fallSpeedPxPerSec: 270, label: state.lang === "ar" ? "⚡ السرعة: متوازنة (1/4)" : (state.lang === "zh" ? "⚡ 速度: 均衡 (1/4)" : "⚡ Speed: Balanced (1/4)") };
+      } else if (elapsedSec < 10) {
+        return { spawnMs: 250, fallSpeedPxPerSec: 385, label: state.lang === "ar" ? "⚡ السرعة: سريعة (2/4)" : (state.lang === "zh" ? "⚡ 速度: 快速 (2/4)" : "⚡ Speed: Fast (2/4)") };
+      } else if (elapsedSec < 15) {
+        return { spawnMs: 175, fallSpeedPxPerSec: 510, label: state.lang === "ar" ? "🔥 السرعة: سريعة جداً (3/4)" : (state.lang === "zh" ? "🔥 速度: 极速 (3/4)" : "🔥 Speed: Very Fast (3/4)") };
+      } else {
+        return { spawnMs: 170, fallSpeedPxPerSec: 525, label: state.lang === "ar" ? "🔥 السرعة: سريعة جداً (4/4)" : (state.lang === "zh" ? "🔥 速度: 极速 (4/4)" : "🔥 Speed: Very Fast (4/4)") };
+      }
+    }
+  let activeRainDrops = [], rainAnimId = null, lastFrameTime = 0;
+
+    function startRainLoop() {
+      if (rainAnimId) return;
+      lastFrameTime = performance.now();
+      function step(now) {
+        const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+        for (let i = activeRainDrops.length - 1; i >= 0; i--) {
+          const d = activeRainDrops[i];
+          if (!d.el.parentNode) { activeRainDrops.splice(i, 1); continue; }
+          d.y += d.vy * dt;
+          d.el.style.transform = `translate3d(0, ${d.y}px, 0)`;
+          if (d.y > d.maxY) { d.el.remove(); activeRainDrops.splice(i, 1); }
+        }
+        if (matchActive || towerActive) rainAnimId = requestAnimationFrame(step);
+        else rainAnimId = null;
+      }
+      rainAnimId = requestAnimationFrame(step);
+    }
+
+    function clearAllRain() {
+      activeRainDrops.forEach(d => { if (d.el.parentNode) d.el.remove(); });
+      activeRainDrops = [];
+      if (rainAnimId) { cancelAnimationFrame(rainAnimId); rainAnimId = null; }
+    }
+
+    function spawnRainDrop(box, mult, trapChance, fallSpeed, onGood, onTrap) {
+      const item = document.createElement("div");
+      const r = Math.random();
+      let isTrap = false, icon = "⭐", pts = Math.round(10 * mult);
+
+      if (r < trapChance) {
+        isTrap = true;
+        icon = Math.random() > 0.5 ? "🌟" : "✴️";
+        item.className = Math.random() > 0.45 ? "rain-item target-trap-gold" : "rain-item target-trap-cyan";
+      } else if (r < trapChance + (1 - trapChance) * 0.38) {
+        icon = "💎"; pts = Math.round(25 * mult);
+        item.className = "rain-item target-good-gem";
+      } else {
+        icon = "⭐"; pts = Math.round(10 * mult);
+        item.className = "rain-item target-good-star";
+      }
+
+      item.innerText = icon;
+      const maxX = Math.max(40, box.clientWidth - 70);
+      const xPos = Math.max(8, Math.floor(Math.random() * maxX));
+      item.style.left = xPos + "px";
+      item.style.transform = "translate3d(0, 0px, 0)";
+
+      const dropObj = { el: item, y: 0, vy: fallSpeed * (0.94 + Math.random() * 0.16), maxY: box.clientHeight + 72 };
+      item.onpointerdown = (e) => {
+        e.stopPropagation();
+        if (isTrap) { item.remove(); onTrap(); return; }
+        showFloatPts(box, xPos + "px", Math.max(40, dropObj.y - 45) + "px", "+" + pts);
+        item.remove();
+        onGood(pts);
+      };
+      box.appendChild(item);
+      activeRainDrops.push(dropObj);
+      startRainLoop();
+    }
+
+    function showFloatPts(container, x, y, text) {
+      const el = document.createElement("div");
+      el.className = "float-pts"; el.style.left = x; el.style.top = y; el.innerText = text;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 600);
+    }
+
+    let currentMode = "demo", matchActive = false, myScore = 0, oppScore = 0, timeLeft = 20;
+    let matchTimer = null, spawnTimer = null, oppTimer = null;
+
+    function selectMode(mode) {
+      if (matchActive) return;
+      currentMode = mode;
+      document.querySelectorAll("#tab-arena .stake-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("mode-" + mode).classList.add("active");
+    }
 
     function startMatch() {
-      const isAr = state.lang === 'ar';
-      if (selectedMode === 'demo') {
-        if (state.demoBal < 1) {
-          state.demoBal = 10.00;
-          showToast(isAr ? 'تم تجديد 10 عملات تدريب مجاناً!' : 'Auto-refilled 10 free DEMO coins!');
-        }
-        state.demoBal -= 1;
+      const cost = currentMode === "demo" ? 1 : Number(currentMode);
+      if (currentMode === "demo") {
+        if (state.demoBal < cost) return showToast(state.lang === "ar" ? "⚠️ رصيد DEMO غير كافٍ!" : (state.lang === "zh" ? "⚠️ DEMO 余额不足！" : "⚠️ Insufficient DEMO!"));
+        state.demoBal -= cost;
       } else {
-        const stake = Number(selectedMode);
-        if (state.realBal < stake) {
-          showToast(isAr ? `رصيدك غير كافٍ! تحتاج ${stake} NGM (اشترك بالقناة أو شاهد إعلاناً)` : `Insufficient balance! Need ${stake} NGM`);
-          return;
-        }
-        state.realBal -= stake;
+        if (state.realBal < cost) return showToast(state.lang === "ar" ? "⚠️ رصيد NGM غير كافٍ!" : (state.lang === "zh" ? "⚠️ NGM 余额不足！" : "⚠️ Insufficient NGM!"));
+        state.realBal -= cost;
       }
-      saveState();
+      saveState(false);
 
-      myScore = 0;
-      oppScore = 0;
-      timeLeft = 20;
-      activeItems = [];
-      gameRunning = true;
+      matchActive = true; myScore = 0; oppScore = 0; timeLeft = 20;
+      document.getElementById("myScore").innerText = "0";
+      document.getElementById("oppScore").innerText = "0";
+      document.getElementById("timeLeft").innerText = "20";
+      document.getElementById("arenaOverlay").style.display = "none";
+      document.getElementById("speedBadge").innerText = getRainPhase(0).label;
 
-      document.getElementById('myScore').textContent = '0';
-      document.getElementById('oppScore').textContent = '0';
-      document.getElementById('timeLeft').textContent = '20';
-      document.getElementById('arenaOverlay').style.display = 'none';
-      document.querySelectorAll('.target-item').forEach(el => el.remove());
+      const mult = state.hammer === 2 ? 1.5 : (state.hammer === 1 ? 1.2 : 1.0);
+      const box = document.getElementById("arenaBox");
 
-      gameTimer = setInterval(() => {
+      matchTimer = setInterval(() => {
         timeLeft--;
-        document.getElementById('timeLeft').textContent = timeLeft;
-
-        const elapsed = 20 - timeLeft;
-        const oppGain = elapsed < 8 ? (Math.random() < 0.65 ? 10 : 0) : (Math.random() < 0.85 ? 15 : 10);
-        oppScore += oppGain;
-        document.getElementById('oppScore').textContent = oppScore;
-
-        const badge = document.getElementById('speedBadge');
-        if (elapsed < 8) {
-          badge.textContent = isAr ? 'السرعة: متوازنة (مرحلة التركيز)' : 'Speed: Balanced (Focus Phase)';
-          badge.style.color = '#22d3ee';
-        } else {
-          badge.textContent = isAr ? 'السرعة: قصوى 🔥 (حذارِ من الفخاخ!)' : 'Speed: MAX 🔥 (Watch Traps!)';
-          badge.style.color = '#f5b942';
-        }
-
+        document.getElementById("timeLeft").innerText = timeLeft;
+        document.getElementById("speedBadge").innerText = getRainPhase(20 - timeLeft).label;
         if (timeLeft <= 0) endMatch(false);
       }, 1000);
 
-      scheduleNextSpawn();
-      loopItems();
+      oppTimer = setInterval(() => {
+        if (!matchActive) return;
+        oppScore += Math.random() > 0.35 ? 10 : 0;
+        document.getElementById("oppScore").innerText = oppScore;
+      }, 850);
+
+      function spawnLoop() {
+        if (!matchActive) return;
+        const phase = getRainPhase(20 - timeLeft);
+        spawnRainDrop(box, mult, 0.42, phase.fallSpeedPxPerSec,
+          (pts) => { if (matchActive) { myScore += pts; document.getElementById("myScore").innerText = myScore; } },
+          () => { if (matchActive) endMatch(true); }
+        );
+        spawnTimer = setTimeout(spawnLoop, phase.spawnMs);
+      }
+      spawnLoop();
     }
 
-    function scheduleNextSpawn() {
-      if (!gameRunning) return;
-      const elapsed = 20 - timeLeft;
-      const delay = elapsed < 8 ? 520 : 300;
-      spawnTimer = setTimeout(() => {
-        spawnItem();
-        scheduleNextSpawn();
-      }, delay);
-    }
-
-    function spawnFloat(arena, x, y, text) {
-      const f = document.createElement('div');
-      f.className = 'float-pts';
-      f.textContent = text;
-      f.style.left = x + 'px';
-      f.style.top = y + 'px';
-      arena.appendChild(f);
-      setTimeout(() => f.remove(), 650);
-    }
-
-    function spawnItem() {
-      if (!gameRunning) return;
-      const arena = document.getElementById('arenaBox');
-      const el = document.createElement('div');
-      el.className = 'target-item';
-
-      const r = Math.random();
-      let type = 'star';
-      if (r < 0.45) {
-        type = 'star';
-        el.textContent = '⭐';
-        el.classList.add('target-good-star');
-      } else if (r < 0.65) {
-        type = 'gem';
-        el.textContent = '💎';
-        el.classList.add('target-good-gem');
-      } else if (r < 0.83) {
-        type = 'trap';
-        el.textContent = '✴️';
-        el.classList.add('target-trap');
+    function endMatch(hitTrap) {
+      matchActive = false; clearInterval(matchTimer); clearInterval(oppTimer); clearTimeout(spawnTimer); clearAllRain();
+      const overlay = document.getElementById("arenaOverlay"), title = document.getElementById("overlayTitle"), desc = document.getElementById("overlayDesc");
+      overlay.style.display = "flex";
+      if (hitTrap) {
+        title.innerText = state.lang === "ar" ? "💥 لمست الشكل الخادع!" : (state.lang === "zh" ? "💥 触碰了陷阱！" : "💥 Hit a Trap!");
+        title.style.color = "var(--red)";
+        desc.innerText = state.lang === "ar" ? "خسرت الجولة فوراً بسبب لمس الفخ ✴️ أو 🌟." : (state.lang === "zh" ? "因触碰陷阱而立即失败。" : "Instant loss due to touching ✴️ or 🌟.");
+        return;
+      }
+      const won = myScore > oppScore, stake = currentMode === "demo" ? 1 : Number(currentMode), prize = Number((stake * 1.9).toFixed(2));
+      if (won) {
+        title.innerText = `🏆 ${myScore} - ${oppScore}`; title.style.color = "var(--green)";
+        if (currentMode === "demo") { state.demoBal += prize; desc.innerText = `+${prize} DEMO`; }
+        else { state.realBal += prize; state.pool = Math.max(0, state.pool - (prize - stake)); desc.innerText = `+${prize} NGM`; }
       } else {
-        type = 'trap';
-        el.textContent = '🌟';
-        el.classList.add('target-trap');
+        title.innerText = `❌ ${myScore} - ${oppScore}`; title.style.color = "var(--gold)";
+        if (currentMode !== "demo") state.pool += stake * 0.05;
+        desc.innerText = state.lang === "ar" ? "حاول مرة أخرى!" : (state.lang === "zh" ? "再试一次！" : "Try again!");
       }
-
-      const maxX = arena.clientWidth - 56;
-      const x = Math.max(8, Math.floor(Math.random() * maxX));
-      el.style.left = x + 'px';
-      el.style.top = '-50px';
-
-      const elapsed = 20 - timeLeft;
-      const speed = elapsed < 8 ? (2.6 + Math.random() * 0.9) : (4.8 + Math.random() * 1.4);
-
-      const itemObj = { el, y: -50, speed, type };
-      activeItems.push(itemObj);
-
-      el.onpointerdown = (e) => {
-        e.stopPropagation();
-        if (!gameRunning) return;
-        if (type === 'trap') {
-          if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-          el.remove();
-          endMatch(true);
-          return;
+      saveState(false);
         }
-        if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-        let pts = type === 'star' ? 10 : 25;
-        if (state.hammer === 1) pts = Math.round(pts * 1.2);
-        if (state.hammer === 2) pts = Math.round(pts * 1.5);
-        myScore += pts;
-        document.getElementById('myScore').textContent = myScore;
-        spawnFloat(arena, x + 10, itemObj.y, '+' + pts);
-        el.remove();
-        activeItems = activeItems.filter(i => i !== itemObj);
-      };
+  let towerMode = "demo", towerActive = false, towerScore = 0, towerTime = 20, towerTimer = null, towerSpawner = null;
 
-      arena.appendChild(el);
+    function selectTowerCurrency(mode) {
+      if (towerActive) return;
+      towerMode = mode;
+      document.getElementById("tower-mode-demo").classList.toggle("active", mode === "demo");
+      document.getElementById("tower-mode-real").classList.toggle("active", mode === "real");
+      updateTowerUI();
     }
 
-    function loopItems() {
-      if (!gameRunning) return;
-      const arenaH = document.getElementById('arenaBox').clientHeight;
-      for (let i = activeItems.length - 1; i >= 0; i--) {
-        const it = activeItems[i];
-        it.y += it.speed;
-        it.el.style.top = it.y + 'px';
-        if (it.y > arenaH) {
-          it.el.remove();
-          activeItems.splice(i, 1);
-        }
+    function getTowerFloorGoal(floor) { return 60 + (floor - 1) * 15; }
+    function getTowerFloorReward(floor) { return Number((0.40 + floor * 0.15).toFixed(2)); }
+
+    function updateTowerUI() {
+      const t = I18N[state.lang] || I18N.ar, tData = state.tower[towerMode];
+      const goal = getTowerFloorGoal(tData.floor), reward = getTowerFloorReward(tData.floor);
+      document.getElementById("towerFloorVal").innerText = tData.floor;
+      document.getElementById("towerHudFloor").innerText = tData.floor;
+      document.getElementById("towerPendingVal").innerText = tData.pending.toFixed(2);
+      document.getElementById("towerNextVal").innerText = "+" + reward.toFixed(2);
+      document.getElementById("towerGoal").innerText = goal;
+      document.getElementById("towerPts").innerText = towerScore;
+      document.getElementById("towerTime").innerText = towerActive ? towerTime : 20;
+      document.getElementById("towerTargetBadge").innerText = state.lang === "ar" ? `الهدف: ${goal} نقطة` : (state.lang === "zh" ? `目标: ${goal} 分` : `Goal: ${goal} pts`);
+      if (!towerActive) {
+        document.getElementById("towerOvTitle").innerText = state.lang === "ar" ? `تحدي الطابق ${tData.floor}` : (state.lang === "zh" ? `第 ${tData.floor} 层挑战` : `Floor ${tData.floor} Challenge`);
+        document.getElementById("towerSpeedBadge").innerText = t.towerSpeedBadge;
       }
-      animFrame = requestAnimationFrame(loopItems);
+      const cashBtn = document.getElementById("towerCashoutBtn");
+      cashBtn.disabled = tData.pending <= 0 || towerActive;
+      cashBtn.innerText = t.tCashout;
     }
 
-    function endMatch(instantTrapLoss) {
-      gameRunning = false;
-      clearInterval(gameTimer);
-      clearTimeout(spawnTimer);
-      cancelAnimationFrame(animFrame);
-      document.querySelectorAll('.target-item').forEach(el => el.remove());
-
-      const isAr = state.lang === 'ar';
-      const overlay = document.getElementById('arenaOverlay');
-      const title = document.getElementById('overlayTitle');
-      const desc = document.getElementById('overlayDesc');
-      const won = !instantTrapLoss && myScore > oppScore;
-
-      if (selectedMode === 'demo') {
-        if (won) {
-          state.demoBal += 2.00;
-          title.textContent = isAr ? '🎉 فزت في التدريب! (+2.00 DEMO)' : '🎉 Practice Win! (+2.00 DEMO)';
-          desc.textContent = isAr ? `نقاطك ${myScore} مقابل ${oppScore}. رصيد التدريب الوهمي للتجربة فقط.` : `Your score ${myScore} vs ${oppScore}. Virtual demo balance only.`;
+    function startTowerFloor() {
+      if (towerActive) return;
+      const lang = state.lang, tData = state.tower[towerMode];
+      if (tData.floor === 1 && !tData.paidEntry) {
+        if (towerMode === "demo") {
+          if (state.demoBal < 1) return showToast(lang === "ar" ? "⚠️ رصيد DEMO غير كافٍ!" : (lang === "zh" ? "⚠️ DEMO 余额不足！" : "⚠️ Insufficient DEMO!"));
+          state.demoBal -= 1;
         } else {
-          title.textContent = instantTrapLoss
-            ? (isAr ? '💥 لمست شكلاً خاطئاً! خسارة فورية' : '💥 Touched a Trap! Instant Loss')
-            : (isAr ? '❌ خسرت جولة التدريب' : '❌ Practice Lost');
-          desc.textContent = isAr ? 'تجنب ✴️ و 🌟 وركّز على النجوم الصحيحة ⭐ و 💎.' : 'Avoid ✴️ & 🌟 and focus on ⭐ & 💎.';
+          if (state.realBal < 1) return showToast(lang === "ar" ? "⚠️ تحتاج 1.00 NGM لبدء التسلق من الطابق 1!" : (lang === "zh" ? "⚠️ 需要 1.00 NGM 从第1层开始！" : "⚠️ Need 1.00 NGM to start Floor 1!"));
+          state.realBal -= 1;
         }
+        tData.paidEntry = true; saveState(true);
+      }
+      towerActive = true; towerScore = 0; towerTime = 20;
+      const goal = getTowerFloorGoal(tData.floor), mult = state.hammer === 2 ? 1.5 : (state.hammer === 1 ? 1.2 : 1.0);
+      const box = document.getElementById("towerArenaBox");
+      document.getElementById("towerPts").innerText = "0";
+      document.getElementById("towerGoal").innerText = goal;
+      document.getElementById("towerTime").innerText = "20";
+      document.getElementById("towerOverlay").style.display = "none";
+      document.getElementById("towerCashoutBtn").disabled = true;
+      document.getElementById("towerSpeedBadge").innerText = getRainPhase(0).label;
+
+      const trapChance = Math.min(0.60, 0.42 + (tData.floor - 1) * 0.025);
+      const floorSpeedBoost = Math.min(80, (tData.floor - 1) * 12);
+
+      towerTimer = setInterval(() => {
+        towerTime--;
+        document.getElementById("towerTime").innerText = towerTime;
+        document.getElementById("towerSpeedBadge").innerText = getRainPhase(20 - towerTime).label;
+        if (towerTime <= 0) finishTowerFloor(false, "timeout");
+      }, 1000);
+
+      function towerSpawnLoop() {
+        if (!towerActive) return;
+        const phase = getRainPhase(20 - towerTime);
+        spawnRainDrop(box, mult, trapChance, phase.fallSpeedPxPerSec + floorSpeedBoost,
+          (pts) => { if (towerActive) { towerScore += pts; document.getElementById("towerPts").innerText = towerScore; if (towerScore >= goal) finishTowerFloor(true, "win"); } },
+          () => { if (towerActive) finishTowerFloor(false, "trap"); }
+        );
+        towerSpawner = setTimeout(towerSpawnLoop, Math.max(145, phase.spawnMs - (tData.floor - 1) * 8));
+      }
+      towerSpawnLoop();
+    }
+
+    function finishTowerFloor(passed, reason) {
+      towerActive = false; clearInterval(towerTimer); clearTimeout(towerSpawner); clearAllRain();
+      const lang = state.lang, tData = state.tower[towerMode];
+      const overlay = document.getElementById("towerOverlay"), title = document.getElementById("towerOvTitle"), desc = document.getElementById("towerOvDesc");
+      overlay.style.display = "flex";
+      if (passed) {
+        const win = getTowerFloorReward(tData.floor);
+        tData.pending = Number((tData.pending + win).toFixed(2));
+        tData.floor += 1; saveState(true);
+        title.style.color = "var(--green)";
+        title.innerText = lang === "ar" ? `⬆️ نجحت! صعدت للطابق ${tData.floor}` : (lang === "zh" ? `⬆️ 成功！登上第 ${tData.floor} 层` : `⬆️ Cleared! Reached Floor ${tData.floor}`);
+        desc.innerText = lang === "ar" ? `أضفت +${win.toFixed(2)} لأرباحك المعلقة (${tData.pending.toFixed(2)}). تم حفظ طابقك الحالي (${tData.floor})!` : (lang === "zh" ? `获得 +${win.toFixed(2)} 收益（累计 ${tData.pending.toFixed(2)}），当前层数已保存！` : `Added +${win.toFixed(2)} to pending wins (${tData.pending.toFixed(2)}). Floor ${tData.floor} saved!`);
+        showToast(`⬆️ Floor ${tData.floor} (+${win.toFixed(2)})`);
       } else {
-        const stake = Number(selectedMode);
-        const totalPot = stake * 2;
-        const winnerPrize = +(totalPot * 0.95).toFixed(2);
-        const poolReturn = +(totalPot * 0.05).toFixed(2);
-
-        if (won) {
-          state.realBal = +(state.realBal + winnerPrize).toFixed(2);
-          state.pool = +(state.pool + poolReturn).toFixed(2);
-          title.textContent = isAr ? `🏆 مبروك الفوز! (+${winnerPrize} NGM)` : `🏆 Victory! (+${winnerPrize} NGM)`;
-          desc.textContent = isAr
-            ? `نقاطك ${myScore} مقابل ${oppScore}. حصلت على 95% وعادت ${poolReturn} NGM لصندوق التوزيع.`
-            : `Score ${myScore} vs ${oppScore}. You won 95% and ${poolReturn} NGM returned to pool.`;
-        } else {
-          state.pool = +(state.pool + stake).toFixed(2);
-          title.textContent = instantTrapLoss
-            ? (isAr ? '💥 لمست شكلاً خاطئاً! خسرت الجولة فوراً' : '💥 Touched a Trap! Instant Loss')
-            : (isAr ? '❌ خسرت التحدي' : '❌ Match Lost');
-          desc.textContent = isAr ? `نقاطك ${myScore} مقابل ${oppScore}. حاول مجدداً بتركيز أعلى!` : `Score ${myScore} vs ${oppScore}. Try again!`;
-        }
+        tData.floor = 1; tData.pending = 0; tData.paidEntry = false; saveState(true);
+        title.style.color = "var(--red)";
+        title.innerText = reason === "trap" ? (lang === "ar" ? "💥 لمست الشكل الخادع!" : (lang === "zh" ? "💥 触碰了陷阱！" : "💥 Hit a Trap!")) : (lang === "ar" ? "⏱ انتهى وقت الطابق (20s)!" : (lang === "zh" ? "⏱ 本层时间耗尽 (20s)！" : "⏱ Floor Time Out (20s)!"));
+        desc.innerText = reason === "trap" ? (lang === "ar" ? "خسرت الأرباح المعلقة وعدت للطابق 1. ركّز وميّز بين ⭐💎 وبين ✴️🌟!" : (lang === "zh" ? "失去待领取收益并返回第 1 层！" : "Lost pending winnings & returned to Floor 1!")) : (lang === "ar" ? "لم تجمع النقاط المطلوبة خلال 20 ثانية، عدت للطابق 1." : (lang === "zh" ? "未在20秒内达到目标积分，返回第 1 层。" : "Failed to reach target score in 20s. Back to Floor 1."));
       }
+      towerScore = 0; updateTowerUI();
+    }
 
-      saveState();
-      overlay.style.display = 'flex';
+    function cashoutTower() {
+      const tData = state.tower[towerMode];
+      if (tData.pending <= 0 || towerActive) return;
+      const lang = state.lang, amt = tData.pending;
+      if (towerMode === "demo") state.demoBal = Number((state.demoBal + amt).toFixed(2));
+      else { state.realBal = Number((state.realBal + amt).toFixed(2)); state.pool = Math.max(0, state.pool - amt); }
+      tData.pending = 0; saveState(true);
+      showToast(lang === "ar" ? `✅ تم سحب ${amt.toFixed(2)}! ستكمل اللعب من الطابق ${tData.floor}.` : (lang === "zh" ? `✅ 已领取 ${amt.toFixed(2)}！继续第 ${tData.floor} 层。` : `✅ Claimed ${amt.toFixed(2)}! Continuing Floor ${tData.floor}.`));
+      updateTowerUI();
     }
 
     function claimChannel() {
-      const isAr = state.lang === 'ar';
-      if (state.channelClaimed) {
-        showToast(isAr ? 'لقد استلمت مكافأة القناة مسبقاً!' : 'Channel reward already claimed!');
-        return;
-      }
-      if (tg) tg.openTelegramLink('https://t.me/ngmcoin');
-      else window.open('https://t.me/ngmcoin', '_blank');
-
-      state.channelClaimed = true;
-      state.realBal = +(state.realBal + 2.00).toFixed(2);
-      state.pool = +(state.pool - 2.00).toFixed(2);
-      saveState();
-      showToast(isAr ? 'تم إضافة +2.00 NGM لرصيدك!' : '+2.00 NGM added to your balance!');
+      if (state.channelClaimed) return;
+      if (tg) tg.openTelegramLink("https://" + "t.me/ngmcoin"); else window.open("https://" + "t.me/ngmcoin", "_blank");
+      state.channelClaimed = true; state.realBal += 2.00; state.pool = Math.max(0, state.pool - 2);
+      saveState(false); showToast("🎉 +2.00 NGM");
     }
 
     function buyHammer(level, cost) {
-      const isAr = state.lang === 'ar';
-      if (state.hammer >= level) {
-        showToast(isAr ? 'تمتلك هذه المطرقة بالفعل!' : 'You already own this hammer!');
-        return;
-      }
-      if (state.realBal < cost) {
-        showToast(isAr ? `رصيدك غير كافٍ! تحتاج ${cost} NGM` : `Not enough balance! Need ${cost} NGM`);
-        return;
-      }
-      state.realBal = +(state.realBal - cost).toFixed(2);
-      state.pool = +(state.pool + cost).toFixed(2);
-      state.hammer = level;
-      saveState();
-      showToast(isAr ? 'تم شراء وتفعيل المطرقة بنجاح!' : 'Hammer purchased & equipped!');
+      if (state.hammer >= level) return;
+      if (state.realBal < cost) return showToast(state.lang === "ar" ? `⚠️ تحتاج ${cost} NGM` : (state.lang === "zh" ? `⚠️ 需要 ${cost} NGM` : `⚠️ Need ${cost} NGM`));
+      state.realBal -= cost; state.pool += cost; state.hammer = level; saveState(false); showToast("🔨 OK!");
     }
 
-    // 50 Ads powered by AdsGram Unit 68743 + Instant Fallback Timer
-    const AD_LIST = Array.from({ length: 50 }, (_, idx) => ({ id: idx + 1 }));
-    let currentAdId = null;
-    let adInterval = null;
-
+    let currentAdId = null, adInterval = null;
     function renderAds() {
-      const isAr = state.lang === 'ar';
-      const container = document.getElementById('adsList');
-      container.innerHTML = AD_LIST.map(ad => {
-        const watched = state.watchedAds.includes(ad.id);
-        return `
-          <div class="list-item">
-            <div class="item-info">
-              <h4>${isAr ? `إعلان رقم #${ad.id}` : `Sponsor Ad #${ad.id}`}</h4>
-              <p>${watched
-                ? (isAr ? 'تمت المشاهدة مسبقاً (0 NGM للمكرر)' : 'Already watched (0 NGM for repeat)')
-                : (isAr ? 'إعلان فيديو برعاية • المكافأة: 1.00 NGM' : 'Sponsored Video • Reward: 1.00 NGM')}</p>
-            </div>
-            <button class="action-btn ${watched ? 'done' : ''}" onclick="startAd(${ad.id})">
-              ${watched ? (isAr ? 'مُشاهد ✓' : 'Watched ✓') : '+1.00 NGM'}
-            </button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function creditAdReward(id) {
-      const isAr = state.lang === 'ar';
-      if (!state.watchedAds.includes(id)) {
-        state.watchedAds.push(id);
-        state.dailyAds.push(Date.now());
-        state.realBal = +(state.realBal + 1.00).toFixed(2);
-        state.pool = +(state.pool - 1.00).toFixed(2);
-        saveState();
-        showToast(isAr ? 'تم احتساب +1.00 NGM بنجاح!' : '+1.00 NGM credited!');
+      const list = document.getElementById("adsList"); list.innerHTML = ""; const lang = state.lang;
+      for (let i = 1; i <= 50; i++) {
+        const watched = state.watchedAds.includes(i);
+        const title = lang === "ar" ? `إعلان رقم #${i}` : (lang === "zh" ? `广告编号 #${i}` : `Ad #${i}`);
+        const sub = watched ? (lang === "ar" ? "تمت المشاهدة مسبقاً (0 NGM للمكرر)" : (lang === "zh" ? "已观看 (重复奖励为 0)" : "Already watched (0 NGM repeat)")) : (lang === "ar" ? "إعلان فيديو برعاية • المكافأة: 1.00 NGM" : (lang === "zh" ? "赞助视频广告 • 奖励: 1.00 NGM" : "Sponsored video ad • Reward: 1.00 NGM"));
+        const btnTxt = watched ? (lang === "ar" ? "مشاهد ✓" : (lang === "zh" ? "已观看 ✓" : "Watched ✓")) : "NGM 1.00+";
+        const row = document.createElement("div"); row.className = "list-item";
+        row.innerHTML = `<div class="item-info"><h4>${title}</h4><p>${sub}</p></div><button class="action-btn ${watched ? "done" : ""}" onclick="watchAd(${i})">${btnTxt}</button>`;
+        list.appendChild(row);
       }
     }
 
-    function startAd(id) {
-      const isAr = state.lang === 'ar';
-      if (state.watchedAds.includes(id)) {
-        showToast(isAr ? 'إعلان مكرر: المكافأة 0 NGM (اختر إعلاناً آخر)' : 'Repeated ad: 0 NGM reward (pick a new ad)');
-        return;
-      }
-      const now = Date.now();
-      state.dailyAds = state.dailyAds.filter(ts => now - ts < 86400000);
-      if (state.dailyAds.length >= 3) {
-        showToast(isAr ? 'وصلت للحد الأقصى (3 إعلانات مختلفة كل 24 ساعة)' : 'Daily limit reached (3 unique ads per 24h)');
-        return;
-      }
-
-      if (AdController) {
-        let fallbackStarted = false;
-        const quickFallback = setTimeout(() => {
-          fallbackStarted = true;
-          openFallbackTimer(id);
-        }, 1200);
-        try {
-          AdController.show()
-            .then(() => {
-              clearTimeout(quickFallback);
-              if (!fallbackStarted) creditAdReward(id);
-            })
-            .catch(() => {
-              clearTimeout(quickFallback);
-              if (!fallbackStarted) openFallbackTimer(id);
-            });
-        } catch (err) {
-          clearTimeout(quickFallback);
-          openFallbackTimer(id);
-        }
-      } else {
-        openFallbackTimer(id);
-      }
+    function watchAd(adId) {
+      const lang = state.lang;
+      if (state.watchedAds.includes(adId)) return showToast(lang === "ar" ? "⚠️ إعلان مكرر (0.00 NGM)" : (lang === "zh" ? "⚠️ 重复广告 (0.00 NGM)" : "⚠️ Repeated ad (0.00 NGM)"));
+      if (state.watchedAds.length >= 3) return showToast(lang === "ar" ? "⏳ الحد الأقصى 3 إعلانات كل 24 ساعة" : (lang === "zh" ? "⏳ 每24小时最多3个广告" : "⏳ Max 3 ads per 24h"));
+      currentAdId = adId;
+      if (AdController) AdController.show().then((res) => { if (res && res.done) creditAdReward(adId); }).catch(() => openFallbackAdModal());
+      else openFallbackAdModal();
     }
 
-    function openFallbackTimer(id) {
-      const isAr = state.lang === 'ar';
-      currentAdId = id;
-      let sec = 30;
-      const modal = document.getElementById('adModal');
-      const countEl = document.getElementById('adCountdown');
-      const btn = document.getElementById('adClaimBtn');
-
-      countEl.textContent = sec + 's';
-      btn.disabled = true;
-      btn.textContent = i18n[state.lang].adWaitBtn;
-      modal.classList.add('open');
-
+    function openFallbackAdModal() {
+      const t = I18N[state.lang] || I18N.ar, modal = document.getElementById("adModal"), cd = document.getElementById("adCountdown"), btn = document.getElementById("adClaimBtn");
+      let sec = 30; cd.innerText = sec + "s"; btn.disabled = true; btn.innerText = t.adWaitBtn; modal.classList.add("open");
       clearInterval(adInterval);
-      adInterval = setInterval(() => {
-        sec--;
-        countEl.textContent = sec + 's';
-        if (sec <= 0) {
-          clearInterval(adInterval);
-          btn.disabled = false;
-          btn.textContent = isAr ? 'استلام +1.00 NGM الآن' : 'Claim +1.00 NGM Now';
-        }
-      }, 1000);
+      adInterval = setInterval(() => { sec--; cd.innerText = sec + "s"; if (sec <= 0) { clearInterval(adInterval); btn.disabled = false; btn.innerText = t.adClaimNow; } }, 1000);
     }
 
-    function finishAd() {
-      if (currentAdId) {
-        creditAdReward(currentAdId);
-      }
-      document.getElementById('adModal').classList.remove('open');
-      currentAdId = null;
+    function finishAd() { if (currentAdId) creditAdReward(currentAdId); document.getElementById("adModal").classList.remove("open"); currentAdId = null; }
+    function creditAdReward(adId) {
+      if (state.watchedAds.includes(adId) || state.watchedAds.length >= 3) return;
+      state.watchedAds.push(adId); state.realBal += 1.00; state.pool = Math.max(0, state.pool - 1);
+      saveState(false); renderAds(); showToast("🎉 +1.00 NGM");
     }
 
     function copyRef() {
-      const inp = document.getElementById('refLink');
-      inp.select();
-      navigator.clipboard.writeText(inp.value);
-      showToast(state.lang === 'ar' ? 'تم نسخ رابط الدعوة!' : 'Invite link copied!');
+      const inp = document.getElementById("refLink"); inp.select(); navigator.clipboard?.writeText(inp.value);
+      showToast(state.lang === "ar" ? "📋 تم نسخ رابط الدعوة!" : (state.lang === "zh" ? "📋 邀请链接已复制！" : "📋 Invite link copied!"));
+    }
+
+    function inviteFriend() {
+      const t = I18N[state.lang] || I18N.ar, link = document.getElementById("refLink").value;
+      const shareUrl = "https://" + "t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(t.inviteShareText);
+      if (tg) tg.openTelegramLink(shareUrl); else window.open(shareUrl, "_blank");
     }
 
     function saveWallet() {
-      const isAr = state.lang === 'ar';
-      const val = document.getElementById('walletAddr').value.trim();
-      if (!val.startsWith('0x') || val.length < 20) {
-        showToast(isAr ? 'يرجى إدخال عنوان BEP-20 صحيح يبدأ بـ 0x' : 'Enter a valid BEP-20 address starting with 0x');
-        return;
-      }
-      state.wallet = val;
-      saveState();
-      showToast(isAr ? 'تم حفظ عنوان المحفظة بنجاح!' : 'Wallet address saved!');
+      const lang = state.lang, val = document.getElementById("walletAddr").value.trim();
+      if (!val.startsWith("0x") || val.length < 20) return showToast(lang === "ar" ? "⚠️ يرجى إدخال عنوان BEP-20 صحيح يبدأ بـ 0x" : (lang === "zh" ? "⚠️ 请输入以 0x 开头的有效 BEP-20 地址" : "⚠️ Enter a valid BEP-20 address starting with 0x"));
+      state.wallet = val; saveState(false);
+      showToast(lang === "ar" ? "✅ تم حفظ عنوان المحفظة بنجاح!" : (lang === "zh" ? "✅ 钱包地址保存成功！" : "✅ Wallet address saved!"));
     }
 
     function requestWithdraw() {
-      const isAr = state.lang === 'ar';
-      if (!state.wallet) {
-        showToast(isAr ? 'احفظ عنوان محفظتك BEP-20 أولاً!' : 'Save your BEP-20 wallet address first!');
-        return;
-      }
-      if (state.realBal < 50) {
-        showToast(isAr ? 'الحد الأدنى للسحب هو 50.00 NGM' : 'Minimum withdrawal is 50.00 NGM');
-        return;
-      }
-      showToast(isAr ? 'تم إرسال طلب السحب للمراجعة والتحويل!' : 'Withdrawal request submitted!');
+      const lang = state.lang;
+      if (!state.wallet) return showToast(lang === "ar" ? "⚠️ احفظ عنوان محفظتك BEP-20 أولاً!" : (lang === "zh" ? "⚠️ 请先保存您的 BEP-20 钱包地址！" : "⚠️ Save your BEP-20 wallet address first!"));
+      if (state.realBal < 50) return showToast(lang === "ar" ? "⚠️ الحد الأدنى للسحب هو 50.00 NGM" : (lang === "zh" ? "⚠️ 最低提现金额为 50.00 NGM" : "⚠️ Minimum withdrawal is 50.00 NGM"));
+      state.realBal = 0; saveState(false);
+      showToast(lang === "ar" ? "🚀 تم إرسال طلب السحب للمراجعة والتحويل!" : (lang === "zh" ? "🚀 提现申请已提交审核！" : "🚀 Withdrawal request submitted!"));
     }
 
-    updateUI();
+    function openGuide() {
+      const t = I18N[state.lang] || I18N.ar;
+      document.getElementById("guideList").innerHTML = t.guideItems.map(item => `<li>${item}</li>`).join("");
+      document.getElementById("guideModal").classList.add("open");
+    }
+    function closeGuide() { document.getElementById("guideModal").classList.remove("open"); }
+
+    loadState();
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      document.getElementById("refLink").value = "https://" + "t.me/SpeedNgmcoin_bot?start=ref_" + tg.initDataUnsafe.user.id;
+    }
+    updateUI(); renderAds(); updateTowerUI();
   </script>
 </body>
 </html>

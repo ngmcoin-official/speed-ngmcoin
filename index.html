@@ -1108,6 +1108,45 @@ document.addEventListener('click', (e) => {
     else if (typeof watchAd === 'function') watchAd(true);
   }
 }, true);
+  const PARTNERS = [
+        { id: 'p1', name: '📢 NGM Official Channel', url: 'https://t.me', reward: 0.05 },
+        { id: 'p2', name: '🎮 Speed NGMCOIN Bot', url: 'https://t.me', reward: 0.05 }
+    ];
+    const P_LABELS = {
+        ar: { title: '🤝 شركاء التبادل والمهام (+NGM)', done: '✅ تم' },
+        en: { title: '🤝 Partner Exchange & Tasks (+NGM)', done: '✅ Done' },
+        zh: { title: '🤝 合作伙伴与任务 (+NGM)', done: '✅ 已完成' }
+    };
+    setInterval(() => {
+        const lang = (typeof state !== 'undefined' && state.lang) || localStorage.getItem('lang') || 'ar';
+        const lbl = P_LABELS[lang] || P_LABELS.ar;
+        let box = document.getElementById('ngm-partner-box');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'ngm-partner-box';
+            box.style.cssText = 'margin:14px auto;padding:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,215,0,0.3);border-radius:12px;max-width:420px;text-align:center;';
+            (document.querySelector('.container, main') || document.body).appendChild(box);
+        }
+        box.innerHTML = `<div style="font-weight:bold;color:#ffd700;margin-bottom:8px;">${lbl.title}</div>` +
+            PARTNERS.map(p => {
+                const isDone = localStorage.getItem('p_done_' + p.id);
+                return `<div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0;padding:8px;background:rgba(0,0,0,0.35);border-radius:8px;">
+                    <span style="font-size:13px;">${p.name}</span>
+                    <button onclick="claimPartner('${p.id}','${p.url}',${p.reward})" ${isDone ? 'disabled' : ''} style="background:${isDone ? '#555' : '#28a745'};color:#fff;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;">
+                        ${isDone ? lbl.done : '+' + p.reward + ' NGM'}
+                    </button>
+                </div>`;
+            }).join('');
+    }, 1500);
+    window.claimPartner = function(id, url, reward) {
+        if (localStorage.getItem('p_done_' + id)) return;
+        window.open(url, '_blank');
+        setTimeout(() => {
+            localStorage.setItem('p_done_' + id, '1');
+            const bal = document.getElementById('realBal');
+            if (bal) bal.innerText = (parseFloat(bal.innerText || '0') + reward).toFixed(2);
+        }, 4000);
+    };
 })();
 </script>
 </body>

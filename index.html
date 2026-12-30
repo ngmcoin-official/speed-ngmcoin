@@ -243,7 +243,7 @@
   </div>
 <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) { tg.ready(); tg.expand(); }
+    if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); }
 
     const ADSGRAM_BLOCK_ID = "68743";
     let AdController = null;
@@ -585,6 +585,7 @@
       saveState(false);
 
       matchActive = true; myScore = 0; oppScore = 0; timeLeft = 20;
+      document.body.style.overflow = "hidden";
       document.getElementById("myScore").innerText = "0";
       document.getElementById("oppScore").innerText = "0";
       document.getElementById("timeLeft").innerText = "20";
@@ -634,6 +635,7 @@
 
     function endMatch(hitTrap) {
       matchActive = false; clearInterval(matchTimer); clearInterval(oppTimer); clearTimeout(spawnTimer); clearAllRain();
+      document.body.style.overflow = "auto";
       const overlay = document.getElementById("arenaOverlay"), title = document.getElementById("overlayTitle"), desc = document.getElementById("overlayDesc");
       overlay.style.display = "flex";
       if (hitTrap) {

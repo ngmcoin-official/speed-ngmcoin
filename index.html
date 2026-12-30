@@ -588,6 +588,7 @@
       document.getElementById("myScore").innerText = "0";
       document.getElementById("oppScore").innerText = "0";
       document.getElementById("timeLeft").innerText = "20";
+      document.getElementById("arenaOverlay").style.display = "none";
       const aiRate = currentMode === 2 ? 560 : (currentMode === 1 ? 680 : 820);
       const aiGemChance = currentMode === 2 ? 0.34 : (currentMode === 1 ? 0.24 : 0.14);
       const aiHitChance = currentMode === 2 ? 0.78 : (currentMode === 1 ? 0.68 : 0.58);

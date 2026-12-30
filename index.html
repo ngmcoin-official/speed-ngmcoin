@@ -1092,10 +1092,22 @@ const NGM_CONTRACT = "0x11E0696dDDD63076C399c3DD8C4975149E58CF2a";
             const realBal = parseFloat(document.getElementById('realBal')?.innerText || '0');
             const cost = key === 'h1' ? 5 : 15;
             if (realBal >= cost) {
-                localStorage.setItem(`ngm_exp_${key}`, Date.now() + H24_MS);
+                localStorage.setItem(`ngm_exp_${key}`, Date.now() + (key === 'h1' ? H24_MS : 129600000));
             }
         }
     }, true);
+  setInterval(() => {
+  const h2El = document.getElementById('h2Desc');
+  if (h2El) h2El.innerText = h2El.innerText.replace('24', '36');
+}, 1000);
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b && b.dataset.freeMode === 'true') {
+    e.stopImmediatePropagation();
+    if (window.AdController) AdController.show();
+    else if (typeof watchAd === 'function') watchAd(true);
+  }
+}, true);
 })();
 </script>
 </body>

@@ -209,6 +209,7 @@
       <div class="card">
         <div class="section-title" id="walletTitle">محفظة BEP-20 والسحب</div>
         <p style="font-size:12px; color:var(--muted); margin-bottom:10px; line-height:1.5;" id="walletDesc">أدخل عنوان محفظتك على شبكة BNB Smart Chain (BEP-20). عملات التدريب الوهمية (DEMO) لا تُسحب.</p>
+        <button class="primary-btn" id="autoConnectBtn" style="margin-bottom:10px;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;" onclick="connectWeb3Wallet()">🔗 ربط المحفظة تلقائياً (BEP-20)</button>
         <input type="text" class="input-field" id="walletAddr" placeholder="0x..." />
         <button class="primary-btn" style="margin-bottom:12px;" onclick="saveWallet()" id="saveWalletBtn">حفظ عنوان المحفظة</button>
         <div class="list-item"><div class="item-info"><h4 id="minWithdraw">الحد الأدنى للسحب: 50 NGM</h4><p id="withdrawNote">يتم التحويل من صندوق التوزيع (3,000,000 NGM)</p></div><button class="action-btn" onclick="requestWithdraw()" id="withdrawBtn">طلب سحب</button></div>
@@ -855,5 +856,64 @@ function renderAds() {
     }
     updateUI(); renderAds(); updateTowerUI();
   </script>
+  <script type="module">
+   const CDN = 'https://' + 'esm.sh/';
+    const [{ createAppKit }, { bsc }, { EthersAdapter }] = await Promise.all([
+      import(CDN + '@reown/appkit'),
+      import(CDN + '@reown/appkit/networks'),
+      import(CDN + '@reown/appkit-adapter-ethers')
+    ]); 
+
+    const projectId = 'e825ce67512a612b2a9c78b47a5355fc';
+    const modal = createAppKit({
+      adapters: [new EthersAdapter()],
+      networks: [bsc],
+      projectId,
+      metadata: {
+        name: 'Speed NGMCOIN',
+        description: 'Competitive Crystal Arena',
+        url: 'https://github.io',
+        icons: ['https://github.io']
+      }
+    });
+
+    modal.subscribeAccount((account) => {
+      if (account && account.address) {
+        const inp = document.getElementById('walletAddr');
+        const btn = document.getElementById('autoConnectBtn');
+        if (inp) inp.value = account.address;
+        if (typeof state !== 'undefined') {
+          state.wallet = account.address;
+          if (typeof saveState === 'function') saveState(false);
+        }
+        if (btn) {
+          btn.innerText = '✅ متصل: ' + account.address.slice(0, 6) + '...' + account.address.slice(-4);
+          btn.style.background = 'linear-gradient(135deg,#059669,#10b981)';
+        }
+      }
+    });
+
+    window.connectWeb3Wallet = async function() {
+      try {
+        if (window.ethereum) {
+          const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+          if (accounts && accounts[0]) {
+            const addr = accounts[0];
+            document.getElementById('walletAddr').value = addr;
+            state.wallet = addr;
+            saveState(false);
+            const btn = document.getElementById('autoConnectBtn');
+            btn.innerText = '✅ متصل: ' + addr.slice(0, 6) + '...' + addr.slice(-4);
+            btn.style.background = 'linear-gradient(135deg,#059669,#10b981)';
+            showToast(state.lang === 'ar' ? '✅ تم ربط المحفظة بنجاح!' : '✅ Wallet connected!');
+            return;
+          }
+        }
+        await modal.open();
+      } catch (e) {
+        await modal.open();
+      }
+    };
+          </script>
 </body>
 </html>

@@ -796,7 +796,7 @@ function getRainPhase(elapsedSec) {
   
 function renderAds() {
       const list = document.getElementById("adsList"); list.innerHTML = ""; const lang = state.lang;
-      const done = state.watchedAds.length >= 30;
+      const done = false;
       const title = lang === "ar" ? "شاهد إعلاناً لدعم اللعبة" : (lang === "zh" ? "观看广告支持游戏" : "Watch Ad to Support Game");
       const sub = lang === "ar" ? `المكافأة: 0.10 NGM • المتبقي اليوم: ${30 - state.watchedAds.length}/30` : (lang === "zh" ? `奖励: 0.10 NGM • 今日剩余: ${30 - state.watchedAds.length}/30` : `Reward: 0.10 NGM • Left today: ${30 - state.watchedAds.length}/30`);
       const btnTxt = done ? (lang === "ar" ? "اكتمل اليوم ✓" : (lang === "zh" ? "今日已完成 ✓" : "Done Today ✓")) : "+0.10 NGM";
@@ -807,7 +807,7 @@ function renderAds() {
 
     function watchAd(adId) {
       const lang = state.lang;
-      if (state.watchedAds.length >= 30) return showToast(lang === "ar" ? "⏳ الحد الأقصى 30 إعلان كل 24 ساعة" : (lang === "zh" ? "⏳ 每24小时最多30个广告" : "⏳ Max 30 ads per 24h"));
+      
       if (AdController) AdController.show().then((res) => { if (res && res.done) creditAdReward(adId); }).catch(() => showToast(lang === "ar" ? "⏳ لا يوجد إعلان متاح حالياً" : "⏳ No ads available right now"));
       else showToast(lang === "ar" ? "⏳ لا يوجد إعلان متاح حالياً" : "⏳ No ads available right now");
     }

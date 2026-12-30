@@ -243,8 +243,8 @@
   </div>
 <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); }
-
+    
+if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } document.addEventListener("touchmove", function(e) { if (matchActive || towerActive) e.preventDefault(); }, { passive: false });
     const ADSGRAM_BLOCK_ID = "68743";
     let AdController = null;
     if (window.Adsgram) {

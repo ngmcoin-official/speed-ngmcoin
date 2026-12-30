@@ -836,14 +836,72 @@ function renderAds() {
       showToast(lang === "ar" ? "✅ تم حفظ عنوان المحفظة بنجاح!" : (lang === "zh" ? "✅ 钱包地址保存成功！" : "✅ Wallet address saved!"));
     }
 
-    function requestWithdraw() {
-      const lang = state.lang;
-      if (!state.wallet) return showToast(lang === "ar" ? "⚠️ احفظ عنوان محفظتك BEP-20 أولاً!" : (lang === "zh" ? "⚠️ 请先保存您的 BEP-20 钱包地址！" : "⚠️ Save your BEP-20 wallet address first!"));
-      if (state.realBal < 50) return showToast(lang === "ar" ? "⚠️ الحد الأدنى للسحب هو 50.00 NGM" : (lang === "zh" ? "⚠️ 最低提现金额为 50.00 NGM" : "⚠️ Minimum withdrawal is 50.00 NGM"));
-      state.realBal = 0; saveState(false);
-      showToast(lang === "ar" ? "🚀 تم إرسال طلب السحب للمراجعة والتحويل!" : (lang === "zh" ? "🚀 提现申请已提交审核！" : "🚀 Withdrawal request submitted!"));
+    
+const NGM_CONTRACT = "0x11E0696dDDD63076C399c3DD8C4975149E58CF2a";
+    const LAUNCH_TS = new Date("2027-03-01T00:00:00Z").getTime();
+    const BSC_RPC = "https://" + "bsc-dataseed.binance.org/";
+
+    async function getNgmBalance(addr) {
+      const w = addr.toLowerCase().replace("0x", "").padStart(64, "0");
+      const res = await fetch(BSC_RPC, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: NGM_CONTRACT, data: "0x70a08231" + w }, "latest"] })
+      });
+      const json = await res.json();
+      return (json && json.result) ? Number(BigInt(json.result)) / 1e18 : 0;
     }
 
+    async function checkBlockchainPayout() {
+      if (!state.pendingWithdraw || !state.pendingWithdraw.wallet || state.pendingWithdraw.status === "completed") return;
+      try {
+        const bal = await getNgmBalance(state.pendingWithdraw.wallet);
+        if (bal >= (state.pendingWithdraw.prevBal || 0) + state.pendingWithdraw.amount) {
+          state.pendingWithdraw.status = "completed";
+          saveState(false);
+          renderWithdrawStatus();
+        }
+      } catch (e) {}
+    }
+
+    function renderWithdrawStatus() {
+      let box = document.getElementById("withdrawStatusBox");
+      if (!box) {
+        const btn = document.getElementById("withdrawBtn");
+        if (!btn || !btn.parentElement) return;
+        box = document.createElement("div");
+        box.id = "withdrawStatusBox";
+        box.style.cssText = "margin-top:10px;padding:10px;border-radius:10px;font-size:12px;font-weight:700;text-align:center;";
+        btn.parentElement.appendChild(box);
+      }
+      if (!state.pendingWithdraw) { box.style.display = "none"; return; }
+      box.style.display = "block";
+      const isDone = state.pendingWithdraw.status === "completed";
+      box.style.background = isDone ? "rgba(16,185,129,0.16)" : "rgba(245,158,11,0.16)";
+      box.style.border = isDone ? "1px solid rgba(16,185,129,0.45)" : "1px solid rgba(245,158,11,0.45)";
+      box.style.color = isDone ? "#34d399" : "#fbbf24";
+      const amt = state.pendingWithdraw.amount;
+      box.innerText = isDone
+        ? (state.lang === "ar" ? `✅ تم التحويل بنجاح (${amt} NGM)` : (state.lang === "zh" ? `✅ 转账成功 (${amt} NGM)` : `✅ Transfer Completed (${amt} NGM)`))
+        : (state.lang === "ar" ? `⏳ الطلب تحت المراجعة (${amt} NGM)` : (state.lang === "zh" ? `⏳ 提现申请审核中 (${amt} NGM)` : `⏳ Request Under Review (${amt} NGM)`));
+    }
+
+    async function requestWithdraw() {
+      const lang = state.lang;
+      if (Date.now() < LAUNCH_TS) {
+        return showToast(lang === "ar" ? "⏳ يفتح السحب رسمياً مع إطلاق العملة يوم 1 / 3 / 2027" : (lang === "zh" ? "⏳ 提现将于 2027年3月1日 代币正式上线时开放" : "⏳ Withdrawals open officially at token launch on 1 / 3 / 2027"));
+      }
+      if (!state.wallet || !state.wallet.startsWith("0x")) return showToast(lang === "ar" ? "⚠️ احفظ عنوان محفظتك أولاً" : "⚠️ Save your wallet address first");
+      if (state.realBal < 50) return showToast(lang === "ar" ? "⚠️ الحد الأدنى للسحب 50 NGM" : "⚠️ Minimum withdrawal is 50 NGM");
+      const amount = Number(state.realBal.toFixed(2));
+      let prevBal = 0;
+      try { prevBal = await getNgmBalance(state.wallet); } catch (e) {}
+      state.realBal = 0;
+      state.pendingWithdraw = { amount, wallet: state.wallet, prevBal, status: "review", time: Date.now() };
+      saveState(false);
+      renderWithdrawStatus();
+      showToast(lang === "ar" ? "⏳ الطلب تحت المراجعة" : (lang === "zh" ? "⏳ 申请审核中" : "⏳ Request Under Review"));
+        }
     function openGuide() {
       const t = I18N[state.lang] || I18N.ar;
       document.getElementById("guideList").innerHTML = t.guideItems.map(item => `<li>${item}</li>`).join("");
@@ -855,7 +913,7 @@ function renderAds() {
     if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
       document.getElementById("refLink").value = "https://" + "t.me/SpeedNgmcoin_bot?start=ref_" + tg.initDataUnsafe.user.id;
     }
-    updateUI(); renderAds(); updateTowerUI();
+    updateUI(); renderAds(); updateTowerUI();renderWithdrawStatus(); checkBlockchainPayout();
   </script>
   <script type="module">
    const CDN = 'https://' + 'esm.sh/';

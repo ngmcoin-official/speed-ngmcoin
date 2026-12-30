@@ -213,6 +213,16 @@
         <button class="primary-btn" style="margin-bottom:12px;" onclick="saveWallet()" id="saveWalletBtn">حفظ عنوان المحفظة</button>
         <div class="list-item"><div class="item-info"><h4 id="minWithdraw">الحد الأدنى للسحب: 50 NGM</h4><p id="withdrawNote">يتم التحويل من صندوق التوزيع (3,000,000 NGM)</p></div><button class="action-btn" onclick="requestWithdraw()" id="withdrawBtn">طلب سحب</button></div>
       </div>
+      <div class="card">
+        <div class="section-title" id="aboutCoinTitle">💎 نبذة عن عملة NGMCOIN</div>
+        <p id="aboutCoinDesc" style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:10px;">
+          عملة رقمية لامركزية على شبكة <strong>BNB Smart Chain (BEP-20)</strong> بإجمالي معروض ثابت <strong>20,000,000 NGM</strong>، مخصصة لمكافآت الألعاب والتداول اللامركزي.
+        </p>
+        <div class="pool-strip" style="margin-bottom:0;">
+          <span id="launchDateLbl">🚀 الانطلاق الرسمي:</span>
+          <strong style="color:var(--green);">1 / 3 / 2027</strong>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -449,7 +459,9 @@ if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerti
       document.getElementById("poolVal").innerText = Math.floor(state.pool).toLocaleString();
       document.getElementById("dailyAdsCount").innerText = Math.min(state.watchedAds.length, 3);
       if (state.wallet) document.getElementById("walletAddr").value = state.wallet;
-
+document.getElementById("aboutCoinTitle").innerText = state.lang === "ar" ? "💎 نبذة عن عملة NGMCOIN" : (state.lang === "zh" ? "💎 关于 NGMCOIN 代币" : "💎 About NGMCOIN");
+      document.getElementById("aboutCoinDesc").innerHTML = state.lang === "ar" ? "عملة رقمية لامركزية على شبكة <strong>BNB Smart Chain (BEP-20)</strong> بإجمالي معروض ثابت <strong>20,000,000 NGM</strong>، مخصصة لمكافآت الألعاب والتداول اللامركزي." : (state.lang === "zh" ? "基于 <strong>BNB 智能链 (BEP-20)</strong> 发行的去中心化代币，总发行量恒定为 <strong>20,000,000 NGM</strong>，专为游戏奖励与去中心化交易打造。" : "A decentralized token on <strong>BNB Smart Chain (BEP-20)</strong> with a fixed total supply of <strong>20,000,000 NGM</strong>, built for gaming rewards and DEX trading.");
+      document.getElementById("launchDateLbl").innerText = state.lang === "ar" ? "🚀 الانطلاق الرسمي:" : (state.lang === "zh" ? "🚀 正式上线日期:" : "🚀 Official Launch:");
       const doneLbl = state.lang === "ar" ? "مشاهد ✓" : (state.lang === "zh" ? "已完成 ✓" : "Done ✓");
       if (state.channelClaimed) {
         const b = document.getElementById("btnChannel");

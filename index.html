@@ -6,7 +6,7 @@
   <title>Speed NGMCOIN - Crystal PvP Arena</title>
   <script>
     document.write('<scr'+'ipt src="https://telegram.org' + '/js/telegram-web-app.js"></scr'+'ipt>');
-    document.write('<scr'+'ipt src="https://adsgram.ai' + '/js/sad.min.js"></scr'+'ipt>');
+    document.write('<scr'+'ipt src="https://sad.' + 'adsgram.ai/js/sad.min.js"></scr'+'ipt>');
   </script>
   
   <style>
@@ -587,7 +587,19 @@
       document.getElementById("myScore").innerText = "0";
       document.getElementById("oppScore").innerText = "0";
       document.getElementById("timeLeft").innerText = "20";
-      document.getElementById("arenaOverlay").style.display = "none";
+      const aiRate = currentMode === 2 ? 560 : (currentMode === 1 ? 680 : 820);
+      const aiGemChance = currentMode === 2 ? 0.34 : (currentMode === 1 ? 0.24 : 0.14);
+      const aiHitChance = currentMode === 2 ? 0.78 : (currentMode === 1 ? 0.68 : 0.58);
+
+      oppTimer = setInterval(() => {
+        if (!matchActive) return;
+        const elapsed = 20 - timeLeft;
+        const speedBoost = elapsed >= 10 ? 0.12 : 0;
+        if (Math.random() < (aiHitChance + speedBoost)) {
+          oppScore += Math.random() < aiGemChance ? 25 : 10;
+          document.getElementById("oppScore").innerText = oppScore;
+        }
+      }, aiRate);
       document.getElementById("speedBadge").innerText = getRainPhase(0).label;
 
       const mult = state.hammer === 2 ? 1.5 : (state.hammer === 1 ? 1.2 : 1.0);
@@ -600,11 +612,11 @@
         if (timeLeft <= 0) endMatch(false);
       }, 1000);
 
-      oppTimer = setInterval(() => {
-        if (!matchActive) return;
-        oppScore += Math.random() > 0.35 ? 10 : 0;
-        document.getElementById("oppScore").innerText = oppScore;
-      }, 850);
+      
+        
+        
+        
+  
 
       function spawnLoop() {
         if (!matchActive) return;

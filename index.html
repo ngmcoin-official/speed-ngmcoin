@@ -799,8 +799,9 @@ if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerti
       if (state.watchedAds.includes(adId)) return showToast(lang === "ar" ? "⚠️ إعلان مكرر (0.00 NGM)" : (lang === "zh" ? "⚠️ 重复广告 (0.00 NGM)" : "⚠️ Repeated ad (0.00 NGM)"));
       if (state.watchedAds.length >= 3) return showToast(lang === "ar" ? "⏳ الحد الأقصى 3 إعلانات كل 24 ساعة" : (lang === "zh" ? "⏳ 每24小时最多3个广告" : "⏳ Max 3 ads per 24h"));
       currentAdId = adId;
-      if (AdController) AdController.show().then((res) => { if (res && res.done) creditAdReward(adId); }).catch(() => openFallbackAdModal());
-      else openFallbackAdModal();
+      if (AdController) AdController.show().then((res) => { if (res && res.done) creditAdReward(adId); }).catch(() => showToast(lang === "ar" ? "⏳ لا يوجد إعلان متاح حالياً" : "⏳ No ads available right now"));
+      else showToast(lang === "ar" ? "⏳ لا يوجد إعلان متاح حالياً" : "⏳ No ads available right now");
+      
     }
 
     function openFallbackAdModal() {

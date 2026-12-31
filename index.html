@@ -1147,6 +1147,25 @@ document.addEventListener('click', (e) => {
             if (bal) bal.innerText = (parseFloat(bal.innerText || '0') + reward).toFixed(2);
         }, 4000);
     };
+  (function initRefTracker() {
+        const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param || '';
+        if (startParam.startsWith('ref_') && !localStorage.getItem('ngm_ref_by')) {
+            localStorage.setItem('ngm_ref_by', startParam.replace('ref_', ''));
+        }
+        if (typeof window.endMatch === 'function') {
+            const origEndMatch = window.endMatch;
+            window.endMatch = function(hitTrap) {
+                if (typeof currentMode !== 'undefined' && currentMode === 'real' && localStorage.getItem('ngm_ref_by')) {
+                    const rounds = parseInt(localStorage.getItem('ngm_ref_real_rounds') || '0', 10) + 1;
+                    localStorage.setItem('ngm_ref_real_rounds', String(rounds));
+                    if (rounds === 10 && !localStorage.getItem('ngm_ref_completed')) {
+                        localStorage.setItem('ngm_ref_completed', '1');
+                    }
+                }
+                return origEndMatch.apply(this, arguments);
+            };
+        }
+    })();
 })();
 </script>
 </body>

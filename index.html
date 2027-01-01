@@ -697,8 +697,10 @@ function getRainPhase(elapsedSec) {
         document.getElementById("towerSpeedBadge").innerText = t.towerSpeedBadge;
       }
       const cashBtn = document.getElementById("towerCashoutBtn");
-      cashBtn.disabled = tData.pending <= 0 || towerActive;
-      cashBtn.innerText = t.tCashout;
+  const completedFloors = tData.floor - 1;
+  const isSafeZone = completedFloors > 0 && completedFloors % 10 === 0;
+  cashBtn.disabled = tData.pending <= 0 || towerActive || !isSafeZone;
+  cashBtn.innerText = isSafeZone ? t.tCashout : (state.lang === "ar" ? `🔒 السحب عند طابق ${Math.ceil(tData.floor / 10) * 10}` : `🔒 Cashout at Floor ${Math.ceil(tData.floor / 10) * 10}`);
     }
 
     function startTowerFloor() {
@@ -751,33 +753,59 @@ function getRainPhase(elapsedSec) {
       const lang = state.lang, tData = state.tower[towerMode];
       const overlay = document.getElementById("towerOverlay"), title = document.getElementById("towerOvTitle"), desc = document.getElementById("towerOvDesc");
       overlay.style.display = "flex";
-      if (passed) {
-        const win = getTowerFloorReward(tData.floor);
-        tData.pending = Number((tData.pending + win).toFixed(2));
-        tData.floor += 1; saveState(true);
-        title.style.color = "var(--green)";
-        title.innerText = lang === "ar" ? `⬆️ نجحت! صعدت للطابق ${tData.floor}` : (lang === "zh" ? `⬆️ 成功！登上第 ${tData.floor} 层` : `⬆️ Cleared! Reached Floor ${tData.floor}`);
-        desc.innerText = lang === "ar" ? `أضفت +${win.toFixed(2)} لأرباحك المعلقة (${tData.pending.toFixed(2)}). تم حفظ طابقك الحالي (${tData.floor})!` : (lang === "zh" ? `获得 +${win.toFixed(2)} 收益（累计 ${tData.pending.toFixed(2)}），当前层数已保存！` : `Added +${win.toFixed(2)} to pending wins (${tData.pending.toFixed(2)}). Floor ${tData.floor} saved!`);
-        showToast(`⬆️ Floor ${tData.floor} (+${win.toFixed(2)})`);
-      } else {
-        tData.floor = 1; tData.pending = 0; tData.paidEntry = false; saveState(true);
-        title.style.color = "var(--red)";
-        title.innerText = reason === "trap" ? (lang === "ar" ? "💥 لمست الشكل الخادع!" : (lang === "zh" ? "💥 触碰了陷阱！" : "💥 Hit a Trap!")) : (lang === "ar" ? "⏱ انتهى وقت الطابق (20s)!" : (lang === "zh" ? "⏱ 本层时间耗尽 (20s)！" : "⏱ Floor Time Out (20s)!"));
-        desc.innerText = reason === "trap" ? (lang === "ar" ? "خسرت الأرباح المعلقة وعدت للطابق 1. ركّز وميّز بين ⭐💎 وبين ✴️🌟!" : (lang === "zh" ? "失去待领取收益并返回第 1 层！" : "Lost pending winnings & returned to Floor 1!")) : (lang === "ar" ? "لم تجمع النقاط المطلوبة خلال 20 ثانية، عدت للطابق 1." : (lang === "zh" ? "未在20秒内达到目标积分，返回第 1 层。" : "Failed to reach target score in 20s. Back to Floor 1."));
-      }
-      towerScore = 0; updateTowerUI();
+if (passed) {
+    const highestSaved = tData.highestSavedFloor || 0;
+    const isNewFloor = tData.floor > highestSaved;
+    const win = isNewFloor ? getTowerFloorReward(tData.floor) : 0;
+
+    if (win > 0) {
+      tData.pending = Number((tData.pending + win).toFixed(2));
     }
 
-    function cashoutTower() {
-      const tData = state.tower[towerMode];
-      if (tData.pending <= 0 || towerActive) return;
-      const lang = state.lang, amt = tData.pending;
-      if (towerMode === "demo") state.demoBal = Number((state.demoBal + amt).toFixed(2));
-      else { state.realBal = Number((state.realBal + amt).toFixed(2)); state.pool = Math.max(0, state.pool - amt); }
-      tData.pending = 0; saveState(true);
-      showToast(lang === "ar" ? `✅ تم سحب ${amt.toFixed(2)}! ستكمل اللعب من الطابق ${tData.floor}.` : (lang === "zh" ? `✅ 已领取 ${amt.toFixed(2)}！继续第 ${tData.floor} 层。` : `✅ Claimed ${amt.toFixed(2)}! Continuing Floor ${tData.floor}.`));
-      updateTowerUI();
+    tData.floor += 1;
+    saveState(true);
+    title.style.color = "var(--green)";
+    title.innerText = lang === "ar" ? `✅ نجحت! صعدت للطابق ${tData.floor}` : `✅ Passed! Floor ${tData.floor}`;
+
+    if (isNewFloor) {
+      desc.innerText = lang === "ar" ? `أضفت +${win.toFixed(2)} للرصيد المعلق` : `Added +${win.toFixed(2)} to pending`;
+      showToast(`⬆️ Floor ${tData.floor} (+${win.toFixed(2)})`);
+    } else {
+      desc.innerText = lang === "ar" ? `طابق مكرر (0 عملة) - استمر للصعود فوق طابق ${highestSaved}` : `Cleared before (0 coin) - Reach Floor ${highestSaved + 1}`;
+      showToast(`⬆️ Floor ${tData.floor} (0.00)`);
     }
+  } else {
+    tData.floor = 1; tData.pending = 0; tData.paidEntry = false;
+    title.style.color = "var(--red)";
+    title.innerText = reason === "trap" ? (lang === "ar" ? "💥 وقعت في الفخ!" : "💥 Hit a Trap!") : (lang === "ar" ? "⏰ انتهى الوقت!" : "⏰ Time's Up!");
+    desc.innerText = reason === "trap" ? (lang === "ar" ? "خسرت أرباح الجولة وعدت للبداية" : "Lost pending coins, back to Floor 1") : (lang === "ar" ? "خسرت أرباح الجولة وعدت للبداية" : "Lost pending coins, back to Floor 1");
+  }
+  towerScore = 0; updateTowerUI();
+}
+
+function cashoutTower() {
+  const tData = state.tower[towerMode];
+  const completedFloors = tData.floor - 1;
+  const isSafeZone = completedFloors > 0 && completedFloors % 10 === 0;
+
+  if (tData.pending <= 0 || towerActive || !isSafeZone) return;
+
+  const lang = state.lang, amt = tData.pending;
+  if (towerMode === "demo") {
+    state.demoBal = Number((state.demoBal + amt).toFixed(2));
+  } else {
+    state.realBal = Number((state.realBal + amt).toFixed(2));
+  }
+
+  tData.highestSavedFloor = Math.max(tData.highestSavedFloor || 0, completedFloors);
+  tData.pending = 0;
+  tData.floor = 1;
+  tData.paidEntry = false;
+
+  saveState(true);
+  showToast(lang === "ar" ? `✅ تم حفظ ${amt.toFixed(2)}! اصعد فوق طابق ${tData.highestSavedFloor} للربح` : `✅ Saved ${amt.toFixed(2)}! Climb past Floor ${tData.highestSavedFloor}`);
+  updateTowerUI();
+}
 
     function claimChannel() {
       if (state.channelClaimed) return;
